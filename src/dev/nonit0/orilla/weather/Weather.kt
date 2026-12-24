@@ -443,10 +443,11 @@ object Weather {
         // At extreme latitudes there may be no dawn or sunset; Open-Meteo then gives equal times or zero
         if (set <= rise) { e.dayPart = Scene.DAY; e.progress = .5f; return }
         val margin = 40 * MINUTE
-        if (m < rise - margin) { e.dayPart = Scene.NIGHT; e.progress = fraction(m, yesterdaySet, rise) }
-        else if (m > set + margin) { e.dayPart = Scene.NIGHT; e.progress = fraction(m, set, tomorrowRise) }
+        if (m < rise - margin) { e.dayPart = Scene.NIGHT; e.progress = fraction(m, yesterdaySet, rise); e.travel = fraction(m, yesterdaySet + margin, rise - margin) }
+        else if (m > set + margin) { e.dayPart = Scene.NIGHT; e.progress = fraction(m, set, tomorrowRise); e.travel = fraction(m, set + margin, tomorrowRise - margin) }
         else {
             e.progress = fraction(m, rise, set)
+            e.travel = fraction(m, rise - margin, set + margin)
             e.dayPart = when {
                 m < rise + margin -> Scene.DAWN
                 m > set - margin -> Scene.SUNSET

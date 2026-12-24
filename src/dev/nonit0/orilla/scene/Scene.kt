@@ -29,6 +29,10 @@ class Scene constructor(
         var dayPart = 0
         /** How far along its path the sun or moon is, from 0 to 1. */
         var progress = .5f
+        /** While the day plays, the sun and the moon cross the whole sky, from one side of the horizon to the other. */
+        var sweep = false
+        /** How far along that crossing it is, from 0 to 1. */
+        var travel = .5f
         /** Moon phase: 0 new, 0.5 full, 1 new. */
         var phase = .5f
         var degrees = 0
@@ -57,6 +61,8 @@ class Scene constructor(
     val horizon = round(ground * (if (hasBars) .67f else .74f))
     val night = state.dayPart == NIGHT
     val overcast = state.sky >= OVERCAST
+    /** Whether the sun or the moon can be seen. */
+    val hasDisc = !overcast && !state.skeleton
     /** Overall brightness. */
     val brightness = if (night) .58f else 1f
     private val ramps = ramps(palette(state))
@@ -72,24 +78,38 @@ class Scene constructor(
     val sunR = max(6, round(min(w.toFloat(), h * 1.1f) * .058f))
     val sunX: Int
     val sunY: Int
+    /** Center of the sun or the moon without rounding it to a cell. */
+    val discX: Float
+    val discY: Float
+    /** Which pixels of a [live] scene are in front of the sun or the moon. */
+    private var ahead: BooleanArray? = null
 
     init {
         val f = max(0f, min(1f, state.progress))
         var x = round(w * (.13f + .50f * f))
         val rise = horizon * (if (hasBars) .62f else .55f)
-        sunY = round(horizon - sunR * 1.1f - sin(PI * f).toFloat() * (rise - sunR * .4f))
+        val y = round(horizon - sunR * 1.1f - sin(PI * f).toFloat() * (rise - sunR * .4f))
         val gap = digitsLeft() - sunR - 4     // between the text and the digits
-        if (sunY - sunR < top + margin + digitHeight() + 3) x = min(x, gap)
-        val up = max(0f, min(1f, (top + margin + (if (top == 0) 52 else 34) - (sunY - sunR)) / 16f))
+        if (y - sunR < top + margin + digitHeight() + 3) x = min(x, gap)
+        val up = max(0f, min(1f, (top + margin + (if (top == 0) 52 else 34) - (y - sunR)) / 16f))
         if (x < gap) x += round((gap - x) * up * up * (3 - 2 * up))
-        sunX = x
+        if (state.sweep) {
+            val t = max(0f, min(1f, state.travel))
+            discX = w * (.06f + .88f * t)
+            discY = horizon + sunR * 1.2f - sin(PI * t).toFloat() * (rise + sunR * 1.9f)
+        } else {
+            discX = x.toFloat()
+            discY = y.toFloat()
+        }
+        sunX = round(discX)
+        sunY = round(discY)
     }
 
     // ---------- helpers ----------
     private fun inside(x: Int, y: Int) = x >= 0 && y >= 0 && x < w && y < h
 
     fun put(x: Int, y: Int, v: Float) {
-        if (inside(x, y)) { tones[y * w + x] = v; materials[y * w + x] = material.toByte() }
+        if (inside(x, y)) { tones[y * w + x] = v; materials[y * w + x] = material.toByte(); ahead?.set(y * w + x, true) }
     }
 
     fun read(x: Int, y: Int): Float = tones[max(0, min(h - 1, y)) * w + max(0, min(w - 1, x))]
@@ -113,7 +133,10 @@ class Scene constructor(
         if (state.skeleton) return skeleton(n)
         material = SKY
         sky(n)
-        if (!overcast) sunOrMoon()
+        // Of a live scene it is only painted so that the ground reflects it, and it is removed at the end
+        val behind = if (live && hasDisc) tones.copyOf() else null
+        if (hasDisc) sunOrMoon()
+        if (live) ahead = BooleanArray(w * h)
         clouds()
         if (state.landscape == Landscape.LAKE) lake(n) else Landscape.paint(this, n)
         material = SKY
@@ -124,6 +147,7 @@ class Scene constructor(
             if (state.hasData) digits()
         }
         if (hasBars && state.temps != null) bars()
+        if (behind != null) ahead?.let { for (p in tones.indices) if (!it[p]) tones[p] = behind[p] }
         // With less dithering, flat areas stay clean and the dots only soften the edges
         val dither = .5f
         return IntArray(w * h) { p ->
@@ -135,8 +159,18 @@ class Scene constructor(
         }
     }
 
+    /** The frame [px] that [paint] has just returned, with only what is in front of the sun or the moon. */
+    fun ahead(px: IntArray): IntArray? = ahead?.let { a -> IntArray(px.size) { if (a[it]) px[it] else 0 } }
+
+    /** The sun or the moon on its own: a square with sides of 2 * [sunR] + 1. */
+    fun paintDisc(): IntArray {
+        val side = 2 * sunR + 1
+        return IntArray(side * side) { val v = discTone(it % side - sunR, it / side - sunR); if (v < 0) 0 else OPAQUE or pal[v.toInt()] }
+    }
+
     /** Only the temperature and the mark of the hour, with everything else transparent. It uses the same memory as [paint]. */
     fun paintFront(): IntArray {
+        ahead = null
         tones.fill(-1f)
         material = SKY
         digits()
@@ -283,17 +317,19 @@ class Scene constructor(
 
     private fun sunOrMoon() {
         for (y in -sunR..sunR) for (x in -sunR..sunR) {
-            if (x * x + y * y > sunR * sunR + sunR * .6f) continue
-            var v = 5f
-            if (night) {
-                // terminator of the phase: on the right when waxing, on the left when waning
-                val edge = sqrt(max(0, sunR * sunR - y * y).toDouble()) * cos(state.phase * 2 * PI)
-                val lit = if (state.phase < .5f) x >= edge else x <= -edge
-                if (!lit) v = 1.1f
-                else if (craters(x, y, sunR / 11f)) v = 4f
-            }
-            put(sunX + x, sunY + y, v)
+            val v = discTone(x, y)
+            if (v >= 0) put(sunX + x, sunY + y, v)
         }
+    }
+
+    /** Tone of the sun or the moon at that distance from its center, or -1 outside it. */
+    private fun discTone(x: Int, y: Int): Float {
+        if (x * x + y * y > sunR * sunR + sunR * .6f) return -1f
+        if (!night) return 5f
+        // terminator of the phase: on the right when waxing, on the left when waning
+        val edge = sqrt(max(0, sunR * sunR - y * y).toDouble()) * cos(state.phase * 2 * PI)
+        val lit = if (state.phase < .5f) x >= edge else x <= -edge
+        return if (!lit) 1.1f else if (craters(x, y, sunR / 11f)) 4f else 5f
     }
 
     private fun clouds() {

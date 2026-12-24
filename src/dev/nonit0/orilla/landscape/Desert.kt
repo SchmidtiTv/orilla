@@ -18,7 +18,7 @@ private val PALMS = arrayOf(floatArrayOf(.055f, .10f, 34f), floatArrayOf(.125f, 
 internal fun Scene.paintDesert(n: Int) {
     val hor = horizon
     val deep = depth
-    mesa(.70f, .98f, .24f, 183, .35f)
+    mesa(ROCK_LEFT, ROCK_RIGHT, .24f, 183, .35f)
     dune(.20f, .12f, .30f, 191)
     dune(.15f, .86f, .32f, 192)
     village()
@@ -98,6 +98,10 @@ private fun Scene.village() {
             fix(x + width / 2 - 5 + q, horizon - 6, if (q / 2 % 2 == 0) (if (night) Scene.DARK_RED else Scene.RED) else if (night) Scene.CLOUD3 else Scene.CLOUD)
     }
 }
+
+/** Edges of the big rock. */
+internal const val ROCK_LEFT = .70f
+internal const val ROCK_RIGHT = .98f
 
 private fun Scene.mesa(a: Float, b: Float, tall: Float, seed: Int, near: Float) {
     material = Scene.SAND

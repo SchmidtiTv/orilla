@@ -154,6 +154,7 @@ class MainActivity : ComponentActivity(), HomeActions {
         val d = if (day >= 0 && o != null && o.isValid(day)) day else today
         if (o != null && d != today && minute < 0) minute = NOON
         val f = Weather.snapshot(this, place, o, d, minute, now)
+        f.state.sweep = playing
         home = Home(
             snapshot = if (onPlus) Weather.plusSnapshot(resources, f.state) else f,
             palette = Scene.pal(f.state),

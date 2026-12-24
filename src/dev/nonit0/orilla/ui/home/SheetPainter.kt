@@ -24,6 +24,8 @@ internal class SheetPainter(private val context: Context) {
 
     // What it was before, already mixed if it was still changing
     private var before: Bitmap? = null
+    /** Of that, what is in front of the sun or the moon. */
+    private var frontBefore: Bitmap? = null
     private var beforeSheet: Sheet? = null
     private var start = 0L
 
@@ -34,6 +36,7 @@ internal class SheetPainter(private val context: Context) {
     private var rain = 0f
     private var snow = 0f
     private var lastDraw = 0L
+    private val disc = SkyDisc()
 
     private val cells = Paint().apply { isFilterBitmap = false }
     private val target = Rect()
@@ -48,7 +51,10 @@ internal class SheetPainter(private val context: Context) {
         if (frame != null && now.look != next.look) {
             val b = Bitmap.createBitmap(frame.width, frame.height, Bitmap.Config.ARGB_8888)
             blend(Canvas(b), frame, 1)
+            val f = Bitmap.createBitmap(frame.width, frame.height, Bitmap.Config.ARGB_8888)
+            disc.front(Canvas(f), now, frontBefore, progress(), 1)
             before = b
+            frontBefore = f
             beforeSheet = now
             start = SystemClock.uptimeMillis()
         }
@@ -58,7 +64,9 @@ internal class SheetPainter(private val context: Context) {
     /** Changes to [next] at once. */
     fun cut(next: Sheet?) {
         shown = next
+        disc.cut(next)
         before = null
+        frontBefore = null
         beforeSheet = null
         rain = if (next?.raining == true) 1f else 0f
         snow = if (next?.snowing == true) 1f else 0f
@@ -68,7 +76,7 @@ internal class SheetPainter(private val context: Context) {
     fun pace(): Long {
         val s = shown ?: return 420
         return when {
-            before != null || playing || rain != (if (s.raining) 1f else 0f) || snow != (if (s.snowing) 1f else 0f) -> 0
+            before != null || playing || disc.moving(s) || rain != (if (s.raining) 1f else 0f) || snow != (if (s.snowing) 1f else 0f) -> 0
             s.raining || s.snowing -> 33
             Landscape.movers(s.scene, 0.0).isNotEmpty() -> 90
             else -> 420
@@ -79,11 +87,13 @@ internal class SheetPainter(private val context: Context) {
     fun draw(c: Canvas, cell: Int) {
         val s = shown ?: return
         val now = SystemClock.uptimeMillis()
-        val change = min(100, now - lastDraw) / MORPH.toFloat()
+        val ms = min(100, now - lastDraw)
+        val change = ms / MORPH.toFloat()
         lastDraw = now
         rain = toward(rain, s.raining, change)
         snow = toward(snow, s.snowing, change)
-        if (progress() >= 1) { before = null; beforeSheet = null }
+        disc.move(s, ms, change)
+        if (progress() >= 1) { before = null; frontBefore = null; beforeSheet = null }
         draw(c, s, cell, rain, snow)
     }
 
@@ -96,12 +106,14 @@ internal class SheetPainter(private val context: Context) {
         val seconds = SystemClock.uptimeMillis() / 1000.0
         c.drawColor(Scene.OPAQUE or if (old == null) e.pal[0] else mixed(old.scene.pal[0], e.pal[0], progress()))
         s.frame()?.let { if (side) paste(c, it, cell) else blend(c, it, cell) }
+        if (side) disc.drawStill(c, s, cell) else disc.draw(c, s, frontBefore, progress(), cell)
         if (old != null) movers(c, old.scene, seconds, cell)
         val layer = if (old == null) -1 else c.saveLayerAlpha(0f, 0f, (e.w * cell).toFloat(), (e.h * cell).toFloat(), (progress() * 255).toInt())
         movers(c, e, seconds, cell)
         if (layer >= 0) c.restoreToCount(layer)
         if (rain > 0) falling(c, e, cell) { Falling.rain(e, seconds, rain, it) }
         if (snow > 0) falling(c, e, cell) { Falling.snow(e, seconds, snow, it) }
+        if (!side) disc.outline(c, s, cell)
         s.front?.let { paste(c, it, cell) }
         Painter.drawTexts(context, c, e, s.snapshot, cell, e.h * cell)
     }

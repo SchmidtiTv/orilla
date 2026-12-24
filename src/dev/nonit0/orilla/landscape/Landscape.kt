@@ -40,6 +40,13 @@ object Landscape {
         else -> s.paintDesert(n)
     }
 
+    /** Which sides of the mountains and rocks get the sun, so the app can blend them when it goes past. */
+    fun sunnySides(s: Scene): Boolean = when (s.state.landscape) {
+        LAKE -> s.sunX < .34f * s.w
+        DESERT -> s.sunX < (ROCK_LEFT + ROCK_RIGHT) / 2 * s.w
+        else -> false
+    }
+
     /** The app draws them separately, at whatever second it is; in the widget they are part of its 4 frames. */
     fun movers(s: Scene, seconds: Double): List<Mover> = when (if (s.state.skeleton) LAKE else s.state.landscape) {
         CITY -> traffic(s, seconds, true)

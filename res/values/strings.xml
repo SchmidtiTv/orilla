@@ -17,11 +17,15 @@
   <string name="fahrenheit" translatable="false">Fahrenheit</string>
   <string name="kmh" translatable="false">km/h</string>
   <string name="mph" translatable="false">mph</string>
+  <string name="clock_24_short" translatable="false">24 h</string>
+  <string name="clock_12_short" translatable="false">12 h</string>
   <string name="km" translatable="false">km</string>
   <string name="m" translatable="false">m</string>
   <string name="mi" translatable="false">mi</string>
   <string name="kilometers">Kilometers</string>
   <string name="miles">Miles</string>
+  <string name="clock_24">24-hour clock</string>
+  <string name="clock_12">12-hour clock</string>
   <string name="decimal_mark">.</string>
 
   <!-- Days, starting with Sunday -->
@@ -113,8 +117,8 @@
   <string name="wear_hot">Water and shade</string>
   <string name="wear_sunscreen">%1$s, and sunscreen</string>
   <string name="feels_like">Feels like %1$s.</string>
-  <string name="go_out">Best time to go out: from\u00A0%1$s:00 to\u00A0%2$s:00.</string>
-  <string name="go_out_wet">No dry spell in sight; least bad, from\u00A0%1$s:00 to\u00A0%2$s:00.</string>
+  <string name="go_out">Best time to go out: from\u00A0%1$s to\u00A0%2$s.</string>
+  <string name="go_out_wet">No dry spell in sight; least bad, from\u00A0%1$s to\u00A0%2$s.</string>
   <string name="little_daylight">Not much daylight left today.</string>
 
   <!-- Sun and moon -->

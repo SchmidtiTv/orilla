@@ -128,6 +128,11 @@ open class Widget : AppWidgetProvider() {
                 v.setViewVisibility(R.id.clock, if (f.state.skeleton) View.GONE else View.VISIBLE)
                 v.setTextViewTextSize(R.id.clock, TypedValue.COMPLEX_UNIT_PX, height * d * h.clockSize)
                 v.setTextColor(R.id.clock, h.clockColor)
+                // With nothing chosen the clock follows the phone; otherwise both formats are the chosen one
+                val chosen = Weather.isClockChosen(c)
+                val in24 = Weather.is24Hour(c)
+                v.setCharSequence(R.id.clock, "setFormat24Hour", if (chosen && !in24) "h:mm" else "H:mm")
+                v.setCharSequence(R.id.clock, "setFormat12Hour", if (chosen && in24) "H:mm" else "h:mm")
                 v.setViewPadding(R.id.clock_box, round(width * d * h.clockMargin), round(height * d * (h.clockBaseline - h.clockSize * .93f)), 0, 0)
                 val bars = h.hasBars && f.state.temps != null
                 v.setViewVisibility(R.id.hours, if (bars) View.VISIBLE else View.INVISIBLE)
@@ -138,6 +143,7 @@ open class Widget : AppWidgetProvider() {
                 for (i in 0 until 24) {
                     val bar = c.resources.getIdentifier("h$i", "id", c.packageName)
                     v.setViewPadding(bar, 0, area, 0, 0)
+                    v.setContentDescription(bar, Weather.clock(i))
                     v.setOnClickPendingIntent(bar, tapIntent(c, s, i))
                 }
                 m.updateAppWidget(id, v)

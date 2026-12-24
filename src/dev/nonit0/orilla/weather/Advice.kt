@@ -75,7 +75,7 @@ class Advice {
                 if (n > score) { score = n; best = h; dry = s }
             }
             if (best < 0) return if (day == today) r.getString(R.string.little_daylight) else ""
-            return r.getString(if (dry) R.string.go_out else R.string.go_out_wet, "$best", "${best + 3}")
+            return r.getString(if (dry) R.string.go_out else R.string.go_out_wet, Weather.clock(best), Weather.clock(best + 3))
         }
     }
 }

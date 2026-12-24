@@ -43,7 +43,8 @@ private fun hours(r: Resources, o: Weather.Forecast, day: Int) = List(24) { h ->
     val night = o.night(o.instant(day, h * 60))
     val p = o.value("precipitation_probability", i)
     val t = degrees(o.value("temperature_2m", i))
-    Hour("$h:00", Drawings.weather(code, night), t, rain(p), withRain(r, "$h:00, ${Weather.name(r, code, night)}, $t", p))
+    val time = Weather.clock(h)
+    Hour(time, Drawings.weather(code, night), t, rain(p), withRain(r, "$time, ${Weather.name(r, code, night)}, $t", p))
 }
 
 /** The day hour by hour, in a strip that follows the selected one. */

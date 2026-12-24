@@ -29,9 +29,9 @@ Download `orilla.apk` from [Releases](https://github.com/Nonit0/orilla/releases/
 - Play Protect may offer to scan it, because it is not on Google Play. Accept the scan and continue.
 - The app has no ads and no accounts. Approximate location is optional, and the app only asks for it when you tap “Use my location”.
 
-In the widget, the landscape opens the app, each bar shows its hour and the triangle plays the whole day. Until you choose a city, it shows Madrid. There are three sizes, 2×2, 4×2 and 4×4, and all three can be resized. The 2×2 one has no bars. The time in the widget is the phone's, in 12-hour or 24-hour format depending on your settings.
+In the widget, the landscape opens the app, each bar shows its hour and the triangle plays the whole day. Until you choose a city, it shows Madrid. There are three sizes, 2×2, 4×2 and 4×4, and all three can be resized. The 2×2 one has no bars. The time in the widget is the phone's.
 
-Temperatures are in °C or °F and wind is in km/h or mph depending on the phone's country; you can change this in “Places and settings”.
+Temperatures are in °C or °F and wind is in km/h or mph depending on the phone's country; you can change this in “Places and settings”. There you can also choose a 24-hour or 12-hour clock; until you do, it is the one your phone uses.
 
 Cars and people pass through the city, a goat grazes in the meadow and camels cross the desert. Each place gets its landscape based on whether there is sea or mountains nearby, how many people live there and how much it rains; you can pick another one by hand in “Places and settings”.
 

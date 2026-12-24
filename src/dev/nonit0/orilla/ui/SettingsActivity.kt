@@ -88,7 +88,7 @@ class SettingsActivity : ComponentActivity(), SettingsActions {
         return Saved(
             places, places.first { it.id == viewed },
             automatic = Weather.automaticLandscape(this, viewed), manual = Weather.manualLandscape(this, viewed),
-            roomForMore = places.size < Places.LIMIT, fahrenheit = Weather.isFahrenheit(this), miles = Weather.isMiles(this),
+            roomForMore = places.size < Places.LIMIT, fahrenheit = Weather.isFahrenheit(this), miles = Weather.isMiles(this), clock24 = Weather.is24Hour(this),
             palette = Scene.pal(Weather.snapshot(this, viewed, System.currentTimeMillis()).state),
         )
     }
@@ -195,6 +195,7 @@ class SettingsActivity : ComponentActivity(), SettingsActions {
 
     override fun onPickFahrenheit(on: Boolean) { Weather.setFahrenheit(this, on); reload(); repaintWidgets() }
     override fun onPickMiles(on: Boolean) { Weather.setMiles(this, on); reload() }
+    override fun onPick24Hour(on: Boolean) { Weather.set24Hour(this, on); reload(); repaintWidgets() }
 
     // ---------- versions ----------
     private fun readVersions(note: String = "") = Versions(

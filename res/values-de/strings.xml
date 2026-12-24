@@ -9,6 +9,8 @@
   <!-- Units -->
   <string name="kilometers">Kilometer</string>
   <string name="miles">Meilen</string>
+  <string name="clock_24">24-Stunden-Uhr</string>
+  <string name="clock_12">12-Stunden-Uhr</string>
   <string name="decimal_mark">,</string>
 
   <!-- Days, starting with Sunday -->
@@ -100,8 +102,8 @@
   <string name="wear_hot">Wasser und Schatten</string>
   <string name="wear_sunscreen">%1$s, dazu Sonnencreme</string>
   <string name="feels_like">Gefühlt %1$s.</string>
-  <string name="go_out">Am besten raus: von\u00A0%1$s:00 bis\u00A0%2$s:00.</string>
-  <string name="go_out_wet">Keine trockene Phase in Sicht; am ehesten von\u00A0%1$s:00 bis\u00A0%2$s:00.</string>
+  <string name="go_out">Am besten raus: von\u00A0%1$s bis\u00A0%2$s.</string>
+  <string name="go_out_wet">Keine trockene Phase in Sicht; am ehesten von\u00A0%1$s bis\u00A0%2$s.</string>
   <string name="little_daylight">Heute bleibt nicht mehr viel Tageslicht.</string>
 
   <!-- Sun and moon -->

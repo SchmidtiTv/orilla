@@ -76,4 +76,8 @@ private fun Units(saved: Saved, actions: SettingsActions) {
         listOf(Option(stringResource(R.string.kmh), stringResource(R.string.kilometers)), Option(stringResource(R.string.mph), stringResource(R.string.miles))),
         if (saved.miles) 1 else 0, Modifier.padding(top = 8.dp),
     ) { actions.onPickMiles(it == 1) }
+    OptionRow(
+        listOf(Option(stringResource(R.string.clock_24_short), stringResource(R.string.clock_24)), Option(stringResource(R.string.clock_12_short), stringResource(R.string.clock_12))),
+        if (saved.clock24) 0 else 1, Modifier.padding(top = 8.dp),
+    ) { actions.onPick24Hour(it == 0) }
 }

@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import android.content.res.Resources
 import android.location.Location
 import android.net.Uri
+import android.text.format.DateFormat
 import dev.nonit0.orilla.R
 import dev.nonit0.orilla.landscape.Landscape
 import dev.nonit0.orilla.scene.Scene
@@ -326,11 +327,37 @@ object Weather {
         }
     }
 
+    // And with the time: every one that is shown is written here
+    @Volatile private var twelveHours = false
+
+    /** The clock chosen in the settings or, if untouched, that of the phone. */
+    fun is24Hour(c: Context): Boolean {
+        val on = settings(c).getBoolean("en24", DateFormat.is24HourFormat(c))
+        twelveHours = !on
+        return on
+    }
+
+    fun isClockChosen(c: Context): Boolean = settings(c).contains("en24")
+
+    fun set24Hour(c: Context, on: Boolean) {
+        settings(c).edit().putBoolean("en24", on).commit()
+        twelveHours = !on
+    }
+
+    /** "17:05" or "5:05 pm", with a hard space so that it does not break. */
+    fun clock(hour: Int, minute: Int): String =
+        if (twelveHours) "%d:%02d\u00a0%s".format(Locale.ROOT, (hour + 11) % 12 + 1, minute, half(hour)) else "%d:%02d".format(Locale.ROOT, hour, minute)
+
+    /** On the hour: "17:00" or "5 pm". */
+    fun clock(hour: Int): String = if (twelveHours) "${(hour + 11) % 12 + 1}\u00a0${half(hour)}" else "$hour:00"
+    private fun half(hour: Int) = if (hour % 24 < 12) "am" else "pm"
+
     // ---------- what is shown ----------
     /** The saved forecast, or null if there is none or it cannot be read. */
     fun forecast(c: Context, s: Int): Forecast? {
         isFahrenheit(c)
         isMiles(c)
+        is24Hour(c)
         return try {
             Forecast(prefs(c, s))
         } catch (e: JSONException) {
@@ -402,7 +429,7 @@ object Weather {
         e.hour = h
         if (!present) e.hourPart = minute % 60 / 60f
         e.now = if (today) o.hour(now) else -1
-        f.clock = "%d:%02d".format(Locale.ROOT, h, if (present) 0 else minute % 60)
+        f.clock = clock(h, if (present) 0 else minute % 60)
         val instant = if (present) now else o.instant(day, minute)
         var code = o.value("weather_code", i).toInt()
         var degrees = o.value("temperature_2m", i)
@@ -463,7 +490,7 @@ object Weather {
     fun clock(ms: Long, z: TimeZone): String {
         val c = Calendar.getInstance(z)
         c.timeInMillis = ms
-        return "%d:%02d".format(Locale.ROOT, c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE))
+        return clock(c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE))
     }
 
     /** "Thursday 24" or "Thu 24". */

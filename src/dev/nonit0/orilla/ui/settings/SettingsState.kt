@@ -23,6 +23,7 @@ class Saved(
     val roomForMore: Boolean,
     val fahrenheit: Boolean,
     val miles: Boolean,
+    val clock24: Boolean,
     val palette: IntArray,
 )
 
@@ -62,6 +63,7 @@ interface SettingsActions {
     fun onPinWidget(place: Int)
     fun onPickFahrenheit(on: Boolean)
     fun onPickMiles(on: Boolean)
+    fun onPick24Hour(on: Boolean)
     fun onToggleAuto()
     /** Installs the new version or, if there is none, checks for one. */
     fun onVersion()

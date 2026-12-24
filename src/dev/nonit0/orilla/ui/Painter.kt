@@ -153,11 +153,14 @@ object Painter {
         p.textAlign = Paint.Align.CENTER
         p.textSize = (9 * s).toFloat()
         p.color = Scene.OPAQUE or scene.pal[4]
-        val edge = (scene.margin + 8).toFloat()
-        for (k in 0 until 24 step 6) cv.drawText("$k:00", max(scene.barCenter(k), edge) * s, (h - 5 * s).toFloat(), p)
+        for (k in 0 until 24 step 6) {
+            val t = Weather.clock(k)
+            cv.drawText(t, max(scene.barCenter(k) * s, m + p.measureText(t) / 2), (h - 5 * s).toFloat(), p)
+        }
         p.color = Scene.OPAQUE or scene.pal[5]
         p.textSize = (11 * s).toFloat()
-        cv.drawText(f.clock, max(edge, min(scene.w - edge, scene.markCenter())) * s, ((scene.barsBase() - 21) * s).toFloat(), p)
+        val half = p.measureText(f.clock) / 2
+        cv.drawText(f.clock, max(m + half, min(scene.w * s - m - half, scene.markCenter() * s)), ((scene.barsBase() - 21) * s).toFloat(), p)
     }
 
     private fun roundCorners(cv: Canvas, w: Int, h: Int, r: Float) {

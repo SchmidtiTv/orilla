@@ -5,6 +5,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
+import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -23,6 +24,7 @@ import dev.nonit0.orilla.ui.home.Home
 import dev.nonit0.orilla.ui.home.HomeActions
 import dev.nonit0.orilla.ui.home.HomeScreen
 import dev.nonit0.orilla.ui.home.LandscapeView
+import dev.nonit0.orilla.ui.home.PLAYBACK
 import dev.nonit0.orilla.ui.home.Release
 import dev.nonit0.orilla.update.AppUpdater
 import dev.nonit0.orilla.weather.Weather
@@ -223,7 +225,14 @@ class MainActivity : ComponentActivity(), HomeActions {
         if (forecast == null) return
         playing = true
         playback = lifecycleScope.launch {
-            for (m in 0 until 24 * 60 step 20) { minute = m; refresh(); delay(110) }
+            val start = SystemClock.uptimeMillis()
+            while (true) {
+                // By the clock, so that a slow phone skips minutes instead of taking longer
+                val m = ((SystemClock.uptimeMillis() - start) * 24 * 60 / PLAYBACK).toInt() / STEP * STEP
+                if (m >= 24 * 60) break
+                if (m != minute) { minute = m; refresh() }
+                delay(16)
+            }
             playing = false
             minute = -1     // on another day, refresh() leaves it at noon
             refresh()
@@ -274,5 +283,9 @@ class MainActivity : ComponentActivity(), HomeActions {
     override fun onPostpone() { AppUpdater.postponed = AppUpdater.available(this); askToUpdate = false }
     override fun onSkipVersion() { AppUpdater.mute(this); onPostpone() }
 
-    private companion object { const val NOON = 12 * 60 }
+    private companion object {
+        const val NOON = 12 * 60
+        /** Minutes of the day between one image and the next while it plays. */
+        const val STEP = 5
+    }
 }

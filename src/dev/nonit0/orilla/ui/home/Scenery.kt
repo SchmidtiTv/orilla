@@ -45,7 +45,7 @@ fun Scenery(home: Home, top: Int, actions: HomeActions, modifier: Modifier) = Bo
         factory = { LandscapeView(it, actions).also { v -> view = v } },
         modifier = Modifier.fillMaxSize(),
         onRelease = { it.close() },
-        update = { it.show(home.snapshot, cell, top, home.before, home.after) },
+        update = { it.show(home.snapshot, cell, top, home.before, home.after, home.playing) },
     )
     LifecycleResumeEffect(view) {
         view?.setAnimating(true)

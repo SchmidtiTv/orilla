@@ -2,7 +2,6 @@ package dev.nonit0.orilla.ui.home
 
 import android.content.res.Resources
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,14 +36,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import dev.nonit0.orilla.R
 import dev.nonit0.orilla.scene.Drawings
-import dev.nonit0.orilla.ui.parts.LocalPalette
 import dev.nonit0.orilla.ui.parts.PixelButton
 import dev.nonit0.orilla.ui.parts.PixelText
 import dev.nonit0.orilla.ui.parts.PixelTheme
 import dev.nonit0.orilla.ui.parts.Tone
 import dev.nonit0.orilla.ui.parts.WideSprite
+import dev.nonit0.orilla.ui.parts.background
 import dev.nonit0.orilla.ui.parts.cellFor
-import dev.nonit0.orilla.ui.parts.color
 import dev.nonit0.orilla.weather.Weather
 import java.lang.Math.round
 import java.util.TimeZone
@@ -57,13 +55,12 @@ fun HomeScreen(home: Home, updating: Boolean, release: Release?, askToUpdate: Bo
     val wide = metrics.widthPixels > metrics.heightPixels || metrics.widthPixels / metrics.density >= 700
     val column = if (wide) metrics.widthPixels * 9 / 20 else metrics.widthPixels
     PixelTheme(home.palette, cellFor(column, metrics.density)) {
-        val background = LocalPalette.current.color(0)
         val density = LocalDensity.current
         val insets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
         val top = WindowInsets.systemBars.getTop(density)
         val bars = insets.asPaddingValues()
         val bottom = 24.dp + bars.calculateBottomPadding()
-        Box(Modifier.fillMaxSize().background(background)) {
+        Box(Modifier.fillMaxSize().background()) {
             if (wide) Row {
                 Scenery(home, top, actions, Modifier.weight(9f).fillMaxHeight())
                 Sections(
@@ -80,7 +77,7 @@ fun HomeScreen(home: Home, updating: Boolean, release: Release?, askToUpdate: Bo
                 }
                 // Keeps the texts from going under the status bar
                 val veiled by remember(sceneryHeight, top) { derivedStateOf { scroll.value > sceneryHeight - top } }
-                if (veiled) Box(Modifier.fillMaxWidth().height(with(density) { top.toDp() }).background(background))
+                if (veiled) Box(Modifier.fillMaxWidth().height(with(density) { top.toDp() }).background())
             }
         }
         if (askToUpdate && release != null) ReleaseDialog(home, release, actions)

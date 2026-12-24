@@ -1,6 +1,5 @@
 package dev.nonit0.orilla.ui.settings
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -17,20 +16,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.nonit0.orilla.R
 import dev.nonit0.orilla.places.Places
-import dev.nonit0.orilla.ui.parts.LocalPalette
 import dev.nonit0.orilla.ui.parts.Option
 import dev.nonit0.orilla.ui.parts.OptionRow
 import dev.nonit0.orilla.ui.parts.PixelTheme
 import dev.nonit0.orilla.ui.parts.Title
+import dev.nonit0.orilla.ui.parts.background
 import dev.nonit0.orilla.ui.parts.cellFor
-import dev.nonit0.orilla.ui.parts.color
 
 /** Places, widget and version. It is also the configuration screen of the widget. */
 @Composable
 fun SettingsScreen(state: SettingsState, actions: SettingsActions) {
     val metrics = LocalResources.current.displayMetrics
     PixelTheme(state.saved.palette, cellFor(metrics.widthPixels, metrics.density)) {
-        BoxWithConstraints(Modifier.fillMaxSize().background(LocalPalette.current.color(0)).windowInsetsPadding(WindowInsets.safeDrawing)) {
+        BoxWithConstraints(Modifier.fillMaxSize().background().windowInsetsPadding(WindowInsets.safeDrawing)) {
             val width = constraints.maxWidth - Math.round(32 * metrics.density)
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp, 24.dp, 16.dp, 24.dp)) { Sections(state, width, actions) }
         }

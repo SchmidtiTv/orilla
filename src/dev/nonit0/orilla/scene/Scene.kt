@@ -41,6 +41,8 @@ class Scene constructor(
         var tropical = false
         /** Selected hour, 0-23. */
         var hour = 0
+        /** How much of that hour has gone by, from 0 to 1, when a minute was picked: the mark of the hour moves along with it. */
+        var hourPart = 0f
         /** Current hour, to mark it even when looking at another one; -1 on a different day. */
         var now = -1
         var temps: FloatArray? = null
@@ -65,7 +67,7 @@ class Scene constructor(
     private val fixed = ByteArray(w * h)
     /** Material that [put] paints with. */
     var material = SKY
-    /** Moving things are painted separately by whoever shows the scene (the app), instead of being baked into the frame. */
+    /** Moving things, what is falling, the temperature and the mark of the hour are painted separately by whoever shows the scene (the app), instead of being baked into the frame. */
     var live = false
     val sunR = max(6, round(min(w.toFloat(), h * 1.1f) * .058f))
     val sunX: Int
@@ -116,9 +118,11 @@ class Scene constructor(
         if (state.landscape == Landscape.LAKE) lake(n) else Landscape.paint(this, n)
         material = SKY
         if (state.sky == FOG) mist()
-        if (state.sky == RAIN || state.sky == STORM) rain(n)
-        if (state.sky == SNOW) snow(n)
-        if (state.hasData) digits()
+        if (!live) {
+            if (state.sky == RAIN || state.sky == STORM) rain(n)
+            if (state.sky == SNOW) snow(n)
+            if (state.hasData) digits()
+        }
         if (hasBars && state.temps != null) bars()
         // With less dithering, flat areas stay clean and the dots only soften the edges
         val dither = .5f
@@ -129,6 +133,15 @@ class Scene constructor(
             val i = floor(tones[p] + u).toInt()
             OPAQUE or (if (fixed[p] > 0) pal[fixed[p].toInt()] else ramps[materials[p].toInt()][max(0, min(5, i))])
         }
+    }
+
+    /** Only the temperature and the mark of the hour, with everything else transparent. It uses the same memory as [paint]. */
+    fun paintFront(): IntArray {
+        tones.fill(-1f)
+        material = SKY
+        digits()
+        if (hasBars && state.temps != null) mark()
+        return IntArray(w * h) { if (tones[it] < 0) 0 else OPAQUE or pal[tones[it].toInt()] }
     }
 
     private fun lake(n: Int) {
@@ -585,7 +598,10 @@ class Scene constructor(
     }
 
     // ---------- 24-hour bars ----------
-    fun barCenter(i: Int): Float = margin + (w - 2 * margin) * (i + .5f) / 24f
+    fun barCenter(i: Int): Float = barCenter(i.toFloat())
+    private fun barCenter(i: Float): Float = margin + (w - 2 * margin) * (i + .5f) / 24f
+    /** Where the mark of the selected hour is. */
+    fun markCenter(): Float = barCenter(state.hour + state.hourPart)
     fun barsBase(): Int = h - 15
 
     private fun bars() {
@@ -599,7 +615,7 @@ class Scene constructor(
         val width = max(2, (step * .62f).toInt())
         val base = barsBase()
         for (i in 0 until min(24, temps.size)) {
-            if (i == state.hour || abs(i - state.hour) * step < 7) continue
+            if (i == state.hour || abs(i - state.hour - state.hourPart) * step < 7) continue
             val x = round(barCenter(i) - width / 2f)
             val a = 4 + round((temps[i] - mn) / range * 15)
             val v = if (i < state.hour) 4f else if (night) 3f else 2f
@@ -610,8 +626,11 @@ class Scene constructor(
                 }
         }
         if (state.now >= 0 && state.now != state.hour) rect(round(barCenter(state.now) - width / 2f), base + 1, width, 1, 5f)
-        icon(round(barCenter(state.hour)), base - 9)
+        if (!live) mark()
     }
+
+    /** The weather of the selected hour, over its place in the bars. */
+    private fun mark() = icon(round(markCenter()), barsBase() - 9)
 
     private fun icon(cx: Int, cy: Int) {
         for (y in -8..8) for (x in -8..8) {

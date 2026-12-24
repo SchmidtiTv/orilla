@@ -1,6 +1,8 @@
 package dev.nonit0.orilla.ui.home
 
 import android.content.res.Resources
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -59,7 +61,7 @@ fun Hours(o: Weather.Forecast, day: Int, today: Int, selected: Int, playing: Boo
     LaunchedEffect(o, day, selected) {
         val viewport = snapshotFlow { scroll.viewportSize }.first { it > 0 }
         val center = with(density) { (16.dp + (width + 4.dp) * selected + width / 2).roundToPx() } - viewport / 2
-        if (playing) scroll.scrollTo(center) else scroll.animateScrollTo(center)
+        if (playing) scroll.animateScrollTo(center, tween(PLAYBACK / 24, easing = LinearEasing)) else scroll.animateScrollTo(center)
     }
     Row(Modifier.fillMaxWidth().padding(top = 8.dp).horizontalScroll(scroll).padding(horizontal = 16.dp), Arrangement.spacedBy(4.dp)) {
         for ((h, hour) in hours.withIndex()) {

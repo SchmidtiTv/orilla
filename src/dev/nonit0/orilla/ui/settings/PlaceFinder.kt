@@ -30,7 +30,6 @@ import dev.nonit0.orilla.ui.parts.PixelButton
 import dev.nonit0.orilla.ui.parts.PixelFont
 import dev.nonit0.orilla.ui.parts.PixelText
 import dev.nonit0.orilla.ui.parts.Tone
-import dev.nonit0.orilla.ui.parts.color
 import dev.nonit0.orilla.ui.parts.frame
 
 /** Finds a place by its name or by where the phone is. */

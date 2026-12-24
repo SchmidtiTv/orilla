@@ -400,6 +400,7 @@ object Weather {
         e.temps = FloatArray(24) { o.value("temperature_2m", o.slot(day, it)).toFloat() }
         e.wet = BooleanArray(24) { o.value("weather_code", o.slot(day, it)) >= 51 }
         e.hour = h
+        if (!present) e.hourPart = minute % 60 / 60f
         e.now = if (today) o.hour(now) else -1
         f.clock = "%d:%02d".format(Locale.ROOT, h, if (present) 0 else minute % 60)
         val instant = if (present) now else o.instant(day, minute)

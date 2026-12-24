@@ -2,6 +2,9 @@ package dev.nonit0.orilla.ui.home
 
 import dev.nonit0.orilla.weather.Weather
 
+/** How long the whole day takes to play, in ms. */
+const val PLAYBACK = 12_000
+
 /** What the app is showing, already worked out: a place, a day and a time, or the screen for adding a place. */
 class Home(
     val snapshot: Weather.Snapshot,

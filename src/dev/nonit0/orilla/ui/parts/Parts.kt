@@ -34,8 +34,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun PixelText(text: String, size: Int, tone: Int, modifier: Modifier = Modifier, align: TextAlign = TextAlign.Start) =
-    BasicText(text, modifier, TextStyle(LocalPalette.current.color(tone), size.sp, fontFamily = PixelFont, textAlign = align))
+fun PixelText(text: String, size: Int, tone: Int, modifier: Modifier = Modifier, align: TextAlign = TextAlign.Start) {
+    val pal = LocalPalette.current
+    BasicText(text, modifier, TextStyle(fontSize = size.sp, fontFamily = PixelFont, textAlign = align), color = { pal.color(tone) })
+}
+
+/** Fills it with the color of the background. */
+@Composable
+fun Modifier.background(): Modifier {
+    val pal = LocalPalette.current
+    return drawBehind { drawRect(pal.color(0)) }
+}
 
 /** Heading of a section. */
 @Composable
@@ -53,13 +62,13 @@ enum class Frame { BOARD, BUTTON, FILLED }
 fun Modifier.frame(kind: Frame, pressed: Boolean = false): Modifier {
     val pal = LocalPalette.current
     val s = LocalCell.current.toFloat()
-    val face = when {
-        kind == Frame.FILLED -> pal.color(if (pressed) 4 else 5)
-        pressed -> pal.color(1)
-        else -> mix(pal[0], pal[1], if (kind == Frame.BUTTON) .75f else .38f)
-    }
-    val edge = if (kind == Frame.FILLED) mix(pal[4], pal[3], .5f) else mix(pal[0], 0, .35f)
     return drawBehind {
+        val face = when {
+            kind == Frame.FILLED -> pal.color(if (pressed) 4 else 5)
+            pressed -> pal.color(1)
+            else -> mix(pal[0], pal[1], if (kind == Frame.BUTTON) .75f else .38f)
+        }
+        val edge = if (kind == Frame.FILLED) mix(pal[4], pal[3], .5f) else mix(pal[0], 0, .35f)
         steppedBox(s, size.height, s, edge)
         if (pressed) steppedBox(s, size.height, s, face) else steppedBox(0f, size.height - s, s, face)
     }

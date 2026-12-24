@@ -1,10 +1,17 @@
 package dev.nonit0.orilla.ui.parts
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.Font
@@ -20,7 +27,7 @@ import kotlin.math.min
 import kotlinx.coroutines.delay
 
 /** The palette of the moment: everything on the screen takes its colors from it. */
-val LocalPalette = compositionLocalOf { Scene.ramps(3)[Scene.SKY] }
+val LocalPalette = staticCompositionLocalOf { Palette(Scene.ramps(3)[Scene.SKY]) }
 
 /** Side of one cell of the drawings, in screen pixels. */
 val LocalCell = staticCompositionLocalOf { 5 }
@@ -36,23 +43,45 @@ object Tone {
     const val WARM = Scene.CAT
 }
 
+/** How long a change of light or weather takes, in ms. */
+const val MORPH = 450
+
+/** The colors on the screen. They turn into others little by little; whoever reads them while drawing is redrawn, not recomposed. */
+@Stable
+class Palette(start: IntArray) {
+    var now by mutableStateOf(start)
+        private set
+
+    operator fun get(tone: Int): Int = now[tone]
+    fun color(tone: Int) = Color(Scene.OPAQUE or now[tone])
+
+    suspend fun morphTo(next: IntArray) {
+        val from = now
+        if (from.contentEquals(next)) return
+        animate(0f, 1f, animationSpec = tween(MORPH, easing = LinearEasing)) { f, _ -> now = IntArray(next.size) { mixed(from[it], next[it], f) } }
+    }
+}
+
 @Composable
-fun PixelTheme(palette: IntArray, cell: Int, content: @Composable () -> Unit) =
-    CompositionLocalProvider(LocalPalette provides palette, LocalCell provides cell, content = content)
+fun PixelTheme(palette: IntArray, cell: Int, content: @Composable () -> Unit) {
+    val colors = remember { Palette(palette) }
+    LaunchedEffect(palette) { colors.morphTo(palette) }
+    CompositionLocalProvider(LocalPalette provides colors, LocalCell provides cell, content = content)
+}
 
 /** The drawings are 195 cells wide, up to 480 dp. */
 fun cellFor(widthPx: Int, density: Float): Int = max(1, round(min(widthPx, round(480 * density)) / 195f))
 
-fun IntArray.color(tone: Int) = Color(Scene.OPAQUE or this[tone])
-
 /** A color between two others. */
-fun mix(a: Int, b: Int, f: Float): Color {
+fun mix(a: Int, b: Int, f: Float) = Color(Scene.OPAQUE or mixed(a, b, f))
+
+fun mixed(a: Int, b: Int, f: Float): Int {
     var r = 0
     for (d in 0 until 24 step 8) {
         val from = a shr d and 255
         r = r or (round(from + ((b shr d and 255) - from) * f) shl d)
     }
-    return Color(Scene.OPAQUE or r)
+    return r
 }
 
 /** Counts up every [period] ms while the screen is in use. */

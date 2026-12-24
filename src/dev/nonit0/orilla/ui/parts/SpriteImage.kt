@@ -26,7 +26,7 @@ fun SpriteImage(sprite: Sprite, modifier: Modifier = Modifier) {
                 val p = measurable.measure(Constraints.fixed(w, h))
                 layout(w, h) { p.place(0, 0) }     // not p.height, which is 0 when a row asks for the natural height
             }
-            .drawBehind { drawIntoCanvas { Painter.paste(it.nativeCanvas, sprite, pal, 0, 0, s) } }
+            .drawBehind { drawIntoCanvas { Painter.paste(it.nativeCanvas, sprite, pal.now, 0, 0, s) } }
     )
 }
 

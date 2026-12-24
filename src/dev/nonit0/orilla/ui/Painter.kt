@@ -157,7 +157,7 @@ object Painter {
         for (k in 0 until 24 step 6) cv.drawText("$k:00", max(scene.barCenter(k), edge) * s, (h - 5 * s).toFloat(), p)
         p.color = Scene.OPAQUE or scene.pal[5]
         p.textSize = (11 * s).toFloat()
-        cv.drawText(f.clock, max(edge, min(scene.w - edge, scene.barCenter(f.state.hour))) * s, ((scene.barsBase() - 21) * s).toFloat(), p)
+        cv.drawText(f.clock, max(edge, min(scene.w - edge, scene.markCenter())) * s, ((scene.barsBase() - 21) * s).toFloat(), p)
     }
 
     private fun roundCorners(cv: Canvas, w: Int, h: Int, r: Float) {

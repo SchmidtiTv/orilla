@@ -7,7 +7,7 @@ rm -rf build; mkdir -p build/{pc,gen,clases,dex}
 javac -d build/pc src/dev/nonit0/orilla/{Escena,Paraje,Cuadro,Dibujo,Astro,Idioma}.java prueba/*.java
 java -Djava.awt.headless=true -cp build/pc Dibujos res/drawable
 "$BT/aapt2" compile --dir res -o build/res.zip
-"$BT/aapt2" link -o build/base.apk -I "$JAR" --manifest AndroidManifest.xml --java build/gen build/res.zip
+"$BT/aapt2" link -o build/base.apk -I "$JAR" --manifest AndroidManifest.xml --min-sdk-version 26 --target-sdk-version 35 --java build/gen build/res.zip
 javac -nowarn --release 11 -cp "$JAR" -d build/clases $(find src build/gen -name '*.java')
 "$BT/d8" --release --min-api 26 --lib "$JAR" --output build/dex $(find build/clases -name '*.class')
 (cd build/dex && zip -q ../base.apk classes.dex)

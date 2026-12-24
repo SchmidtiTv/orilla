@@ -3,3 +3,8 @@ build/
 *.pass
 *.apk
 *.idsig
+.gradle/
+.kotlin/
+.idea/
+*.iml
+local.properties

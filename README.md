@@ -47,9 +47,10 @@ Al abrir la app, si hay versión nueva sale una ventana con un botón para actua
 
 ## Compilar
 
-- `./construir.sh` genera `build/orilla.apk` (sin Gradle; usa el SDK de `~/Android/Sdk`).
-- `Escena.java` dibuja el lago y lo común a todos, y `Paraje.java` los otros cuatro paisajes, en Java puro. `java -cp build/pc Parajes build/parajes.png` los saca todos. `java -cp build/pc Vista build/vista.png` saca una hoja con todos los cielos, sin emulador.
-- `Tiempo.java` baja y lee los datos; `Tarea.java` actualiza cada media hora; `Toque.java` responde a los toques; `Version.java` busca e instala versiones nuevas.
+- `./gradlew installDebug` instala la versión de desarrollo en el móvil conectado, con su propio identificador, al lado de la normal.
+- `./build.sh` genera `build/orilla.apk` firmado (usa el SDK de `ANDROID_HOME`, de `local.properties` o de `~/Android/Sdk`).
+- El código está en `src/dev/nonit0/orilla`, por paquetes: `scene` (el lago, lo común a todos y los dibujos pequeños), `landscape` (los otros cuatro paisajes, uno por archivo), `weather` (baja y lee los datos), `places` (los sitios guardados), `widget`, `update` (el trabajo de cada media hora y las versiones nuevas) y `ui` (las pantallas).
+- `scene` y `landscape` no dependen de Android. `./gradlew landscapes` saca todos los paisajes en `build/landscapes.png`; `skies`, todos los cielos, y `sprites`, los dibujos pequeños, sin emulador. `./gradlew assets` rehace el icono y las vistas previas del selector de widgets.
 - Para publicar: subir `versionCode` y `versionName`, y crear un release `vX.Y` con el archivo `orilla.apk`. La app lee el número de la etiqueta.
 - `clave.jks` y `clave.pass` no van al repo. Sin ellas no se puede actualizar la app instalada: hay que guardarlas.
 - La letra es Soft Type, con licencia OFL (`LICENCIA-FUENTE.txt`).

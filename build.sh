@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Builds and signs build/orilla.apk.
+set -euo pipefail
+cd "$(dirname "$0")"
+SDK="${ANDROID_HOME:-$(sed -n 's/^sdk\.dir=//p' local.properties 2>/dev/null || true)}"; SDK="${SDK:-$HOME/Android/Sdk}"
+export ANDROID_HOME="$SDK"
+BT="$SDK/build-tools/36.1.0"
+./gradlew assets
+./gradlew assembleRelease
+"$BT/zipalign" -f 4 build/outputs/apk/release/*-release-unsigned.apk build/aligned.apk
+# The key is created once and does not go in the repo. Without it the installed app cannot be updated.
+[ -f clave.pass ] || (umask 077; openssl rand -hex 16 > clave.pass)
+[ -f clave.jks ] || keytool -genkeypair -keystore clave.jks -storepass:file clave.pass -alias orilla -keyalg RSA -keysize 2048 -validity 20000 -dname "CN=Orilla" 2>/dev/null
+"$BT/apksigner" sign --ks clave.jks --ks-pass file:clave.pass --out build/orilla.apk build/aligned.apk
+ls -l build/orilla.apk

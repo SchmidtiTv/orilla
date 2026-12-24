@@ -1,10 +1,10 @@
 <resources>
-  <string name="app">Orilla</string>
+  <string name="app" translatable="false">Orilla</string>
   <string name="desc">The weather in a pixel art landscape</string>
-  <string name="pase">Play the whole day</string>
-  <color name="fondo">#0f3046</color>
-  <style name="Tema" parent="@android:style/Theme.Material.NoActionBar">
-    <item name="android:windowBackground">@color/fondo</item>
+  <string name="play_day">Play the whole day</string>
+  <color name="background">#0f3046</color>
+  <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@color/background</item>
     <item name="android:statusBarColor">@android:color/transparent</item>
     <item name="android:navigationBarColor">@android:color/transparent</item>
     <item name="android:fontFamily">@font/pixel</item>

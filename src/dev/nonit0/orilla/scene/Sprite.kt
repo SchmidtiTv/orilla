@@ -5,8 +5,8 @@ import kotlin.math.abs
 import kotlin.math.max
 
 /** Small pixel grid: each cell holds a palette tone (0-5) or -1 when transparent. */
-class Sprite(@JvmField val w: Int, @JvmField val h: Int) {
-    @JvmField val t = IntArray(w * h) { -1 }
+class Sprite(val w: Int, val h: Int) {
+    val t = IntArray(w * h) { -1 }
 
     fun put(x: Int, y: Int, v: Int): Sprite {
         if (x >= 0 && y >= 0 && x < w && y < h) t[y * w + x] = v

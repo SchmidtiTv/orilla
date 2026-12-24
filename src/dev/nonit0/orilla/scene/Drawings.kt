@@ -12,7 +12,6 @@ import kotlin.math.sqrt
 /** All the small drawings of the app. No Android dependencies, like [Scene], so they can be viewed on a computer. */
 object Drawings {
     // ---------- weather icons, 17x14 ----------
-    @JvmStatic
     fun weather(code: Int, night: Boolean): Sprite {
         val c = Sprite(17, 14)
         when (Scene.skyOf(code)) {
@@ -69,10 +68,10 @@ object Drawings {
     }
 
     // ---------- buttons and signs ----------
-    @JvmStatic fun play(v: Int): Sprite = Sprite(7, 9).rows(0, 0, false, *inTone(v, "1......", "111....", "11111..", "1111111", "1111111", "11111..", "111....", "1......"))
-    @JvmStatic fun pause(v: Int): Sprite = Sprite(7, 9).rect(0, 0, 2, 8, v).rect(5, 0, 2, 8, v)
-    @JvmStatic fun pin(v: Int): Sprite = Sprite(7, 9).rows(0, 0, false, *inTone(v, ".11111.", "1111111", "11...11", "11...11", "1111111", ".11111.", "..111..", "...1..."))
-    @JvmStatic fun drop(v: Int): Sprite = Sprite(5, 7).rows(0, 0, false, *inTone(v, "..1..", "..1..", ".111.", "11111", "11111", ".111."))
+    fun play(v: Int): Sprite = Sprite(7, 9).rows(0, 0, false, *inTone(v, "1......", "111....", "11111..", "1111111", "1111111", "11111..", "111....", "1......"))
+    fun pause(v: Int): Sprite = Sprite(7, 9).rect(0, 0, 2, 8, v).rect(5, 0, 2, 8, v)
+    fun pin(v: Int): Sprite = Sprite(7, 9).rows(0, 0, false, *inTone(v, ".11111.", "1111111", "11...11", "11...11", "1111111", ".11111.", "..111..", "...1..."))
+    fun drop(v: Int): Sprite = Sprite(5, 7).rows(0, 0, false, *inTone(v, "..1..", "..1..", ".111.", "11111", "11111", ".111."))
 
     private fun inTone(v: Int, vararg f: String): Array<String> = Array(f.size) { f[it].replace('1', '0' + v) }
 
@@ -91,7 +90,6 @@ object Drawings {
         "..08888555", ".088888555", ".088888555", ".085580555", "..00000000",
     )
 
-    @JvmStatic
     fun cat(item: Int, sleeping: Boolean, n: Int): Sprite {
         val c = Sprite(34, 34)
         val x = 5
@@ -135,7 +133,6 @@ object Drawings {
 
     // ---------- sun and moon ----------
     /** Path of the sun: it rises and sets at fractions [a] and [b] of the day; [f] is the selected time. */
-    @JvmStatic
     fun sunPath(w: Int, a: Float, b: Float, f: Float): Sprite {
         val h = 40
         val hor = 29
@@ -168,7 +165,6 @@ object Drawings {
         return round(hor - (if (v > 0) v / (1 - semi) * 23 else v / (1 + semi) * 7))
     }
 
-    @JvmStatic
     fun moon(phase: Float): Sprite {
         val r = 13
         val c = Sprite(2 * r + 1, 2 * r + 1)
@@ -187,7 +183,6 @@ object Drawings {
     private const val GAUGE_H = 26
 
     /** Staircase of [n] steps with the first [lit] switched on. */
-    @JvmStatic
     fun steps(n: Int, lit: Int): Sprite {
         val c = Sprite(GAUGE_W, GAUGE_H)
         val width = (GAUGE_W + 1) / n
@@ -201,7 +196,6 @@ object Drawings {
     /** From green to red depending on how high the step is. */
     private fun levelTone(f: Float): Int = if (f < .25f) Scene.LEAF else if (f < .5f) Scene.SUN else if (f < .75f) Scene.CAT else Scene.RED
 
-    @JvmStatic
     fun jar(level: Float, n: Int): Sprite {
         val c = Sprite(GAUGE_W, GAUGE_H)
         val width = 24
@@ -217,7 +211,6 @@ object Drawings {
     }
 
     /** Compass rose; [toward] is the direction the wind blows to, in degrees. */
-    @JvmStatic
     fun compass(toward: Float): Sprite {
         val c = Sprite(GAUGE_W, GAUGE_H)
         val cx = 12.5f
@@ -240,7 +233,6 @@ object Drawings {
     }
 
     /** Needle barometer, [level] from 0 to 1. */
-    @JvmStatic
     fun barometer(level: Float): Sprite {
         val c = Sprite(GAUGE_W, GAUGE_H)
         val cx = 21f
@@ -255,7 +247,6 @@ object Drawings {
     }
 
     /** Three mountain ranges: those farther away than you can see fade out. */
-    @JvmStatic
     fun ridges(km: Double): Sprite {
         val c = Sprite(GAUGE_W, GAUGE_H)
         val away = intArrayOf(20, 8, 2)
@@ -268,7 +259,6 @@ object Drawings {
     }
 
     /** Temperature span of a day within the range of the week. */
-    @JvmStatic
     fun range(w: Int, a: Float, b: Float, point: Float): Sprite {
         val c = Sprite(w, 4)
         c.rect(0, 1, w, 2, 2)
@@ -278,7 +268,6 @@ object Drawings {
     }
 
     /** One dot per place, the one being viewed lighter and bigger. With [plus], a "+" goes at the end. */
-    @JvmStatic
     fun dots(n: Int, which: Int, plus: Boolean): Sprite {
         val c = Sprite(n * 7 + (if (plus) 8 else 0), 7)
         for (i in 0 until n) {
@@ -296,7 +285,6 @@ object Drawings {
     }
 
     /** Placeholders for the hours and the days, for the screen that adds a place. */
-    @JvmStatic
     fun placeholders(w: Int): Sprite {
         val c = Sprite(w, 92)
         val n = max(1, (w + 3) / 24)

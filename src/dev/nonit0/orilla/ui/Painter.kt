@@ -26,25 +26,24 @@ import kotlin.math.sqrt
 object Painter {
     private var font: Typeface? = null
 
-    @JvmStatic fun font(c: Context): Typeface = font ?: c.resources.getFont(R.font.pixel).also { font = it }
+    fun font(c: Context): Typeface = font ?: c.resources.getFont(R.font.pixel).also { font = it }
 
     /** The painted frames, and where the widget has to place its own views over them. */
     class Sheet(
-        @JvmField val frames: Array<Bitmap>,
-        @JvmField val hasBars: Boolean,
+        val frames: Array<Bitmap>,
+        val hasBars: Boolean,
         /** Fraction of the height, from the bottom, taken up by the bars and their hour. */
-        @JvmField val barsArea: Float,
+        val barsArea: Float,
         // Clock of the widget, as fractions of the height: text size and baseline. And, as a fraction of the width, its margin
-        @JvmField val clockSize: Float,
-        @JvmField val clockBaseline: Float,
-        @JvmField val clockMargin: Float,
-        @JvmField val clockColor: Int,
+        val clockSize: Float,
+        val clockBaseline: Float,
+        val clockMargin: Float,
+        val clockColor: Int,
     )
 
     /** Text size of the clock, in pixels of the drawing. */
     private const val CLOCK_SIZE = 20
 
-    @JvmStatic
     fun paint(c: Context, f: Weather.Snapshot, widthPx: Int, heightPx: Int, frames: Int, playing: Boolean): Sheet {
         var width = max(200, widthPx)
         var height = max(120, heightPx)
@@ -86,7 +85,6 @@ object Painter {
         )
     }
 
-    @JvmStatic
     fun paste(cv: Canvas, q: Sprite, pal: IntArray, x: Int, y: Int, s: Int) {
         val p = Paint()
         for (j in 0 until q.h) {
@@ -116,7 +114,6 @@ object Painter {
 
     private fun fit(text: String, p: TextPaint, width: Float): String = TextUtils.ellipsize(text, p, width, TextUtils.TruncateAt.END).toString()
 
-    @JvmStatic
     fun drawTexts(c: Context, cv: Canvas, scene: Scene, f: Weather.Snapshot, s: Int, h: Int) {
         val p = textPaint(c, scene, s)
         if (f.state.skeleton) {

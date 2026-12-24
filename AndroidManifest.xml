@@ -12,15 +12,15 @@
     <activity android:name=".ui.SettingsActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
       <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/></intent-filter>
     </activity>
-    <receiver android:name=".widget.Widget" android:exported="true" android:label="Orilla 4×4">
+    <receiver android:name=".widget.Widget" android:exported="true" android:label="@string/widget_large">
       <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget"/>
     </receiver>
-    <receiver android:name=".widget.Widget$Wide" android:exported="true" android:label="Orilla 4×2">
+    <receiver android:name=".widget.Widget$Wide" android:exported="true" android:label="@string/widget_wide">
       <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_wide"/>
     </receiver>
-    <receiver android:name=".widget.Widget$Small" android:exported="true" android:label="Orilla 2×2">
+    <receiver android:name=".widget.Widget$Small" android:exported="true" android:label="@string/widget_small">
       <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_small"/>
     </receiver>

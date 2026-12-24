@@ -11,7 +11,6 @@ import android.os.Bundle
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
-import dev.nonit0.orilla.Language
 import dev.nonit0.orilla.R
 import dev.nonit0.orilla.places.Places
 import dev.nonit0.orilla.scene.Scene
@@ -40,7 +39,7 @@ open class Widget : AppWidgetProvider() {
 
     companion object {
         /** The three sizes of the widget picker. All of them can be stretched afterwards. */
-        @JvmField val SIZES: Array<Class<*>> = arrayOf(Small::class.java, Wide::class.java, Widget::class.java)
+        val SIZES: Array<Class<*>> = arrayOf(Small::class.java, Wide::class.java, Widget::class.java)
 
         private val FRAME_IDS = intArrayOf(R.id.f0, R.id.f1, R.id.f2, R.id.f3)
 
@@ -54,7 +53,6 @@ open class Widget : AppWidgetProvider() {
         }
 
         /** Downloads all stale places at once and repaints the widgets. Returns false if one was needed and could not be downloaded. */
-        @JvmStatic
         fun refresh(c: Context, places: Collection<Int>, fetch: Boolean, maxAge: Long): Boolean {
             val ok = AtomicBoolean(true)
             val threads = ArrayList<Thread>()
@@ -83,7 +81,6 @@ open class Widget : AppWidgetProvider() {
         }
 
         /** When leaving the app, the widget it was opened from (or the only one there is) keeps the place that was being viewed. */
-        @JvmStatic
         fun follow(c: Context, opened: Int, s: Int) {
             val w = placed(c)
             val which = if (opened in w) opened else w.singleOrNull() ?: return
@@ -98,7 +95,6 @@ open class Widget : AppWidgetProvider() {
             return w.mapTo(TreeSet()) { Places.forWidget(c, it, w) }
         }
 
-        @JvmStatic
         fun paintAll(c: Context) {
             for (s in placesWithWidget(c)) paint(c, s, Weather.snapshot(c, s, System.currentTimeMillis()), Scene.FRAMES)
         }
@@ -118,10 +114,7 @@ open class Widget : AppWidgetProvider() {
                 val v = RemoteViews(c.packageName, R.layout.widget)
                 val h = Painter.paint(c, f, round(width * d), round(height * d), frames, frames == 1)
                 for (i in FRAME_IDS.indices) v.setImageViewBitmap(FRAME_IDS[i], h.frames[i % h.frames.size])
-                v.setContentDescription(
-                    android.R.id.background,
-                    f.placeName + ", " + (if (f.state.hasData) "${f.state.degrees}" + Language.t(" grados, ", " degrees, ") else "") + f.text,
-                )
+                v.setContentDescription(android.R.id.background, f.description(c.resources))
                 // The landscape opens the app; the bars and the button stay in the widget
                 v.setOnClickPendingIntent(
                     android.R.id.background,

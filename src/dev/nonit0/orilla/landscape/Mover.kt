@@ -6,9 +6,9 @@ import java.lang.Math.round
 import kotlin.math.floor
 
 /** A loose drawing on top of the landscape. The given y is where its feet are. */
-class Mover(@JvmField val sprite: Sprite, x: Float, y: Float) {
-    @JvmField val x: Int = round(x)
-    @JvmField val y: Int = round(y) - sprite.h
+class Mover(val sprite: Sprite, x: Float, y: Float) {
+    val x: Int = round(x)
+    val y: Int = round(y) - sprite.h
 }
 
 /** Bakes it into the frame. */

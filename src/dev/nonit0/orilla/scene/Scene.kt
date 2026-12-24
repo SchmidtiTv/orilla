@@ -17,59 +17,59 @@ import kotlin.math.sqrt
  * Draws the landscape as pixel art. No Android dependencies, so it can be tried out on a computer.
  * [top]: rows at the top covered by the status bar.
  */
-class Scene @JvmOverloads constructor(
-    @JvmField val w: Int,
-    @JvmField val h: Int,
-    @JvmField val state: State,
-    @JvmField val top: Int = 0,
+class Scene constructor(
+    val w: Int,
+    val h: Int,
+    val state: State,
+    val top: Int = 0,
 ) {
     /** Everything needed to know what to paint. */
     class State {
-        @JvmField var sky = 0
-        @JvmField var dayPart = 0
+        var sky = 0
+        var dayPart = 0
         /** How far along its path the sun or moon is, from 0 to 1. */
-        @JvmField var progress = .5f
+        var progress = .5f
         /** Moon phase: 0 new, 0.5 full, 1 new. */
-        @JvmField var phase = .5f
-        @JvmField var degrees = 0
-        @JvmField var hasData = true
+        var phase = .5f
+        var degrees = 0
+        var hasData = true
         /** The screen for adding a place: the lake in gray, with a "+". */
-        @JvmField var skeleton = false
+        var skeleton = false
         /** Which landscape to paint: one of those in [Landscape]. */
-        @JvmField var landscape = 0
+        var landscape = 0
         /** Coast with palm trees. */
-        @JvmField var tropical = false
+        var tropical = false
         /** Selected hour, 0-23. */
-        @JvmField var hour = 0
+        var hour = 0
         /** Current hour, to mark it even when looking at another one; -1 on a different day. */
-        @JvmField var now = -1
-        @JvmField var temps: FloatArray? = null
-        @JvmField var wet: BooleanArray? = null
+        var now = -1
+        var temps: FloatArray? = null
+        var wet: BooleanArray? = null
     }
 
-    @JvmField val hasBars = h >= 125 && w >= 160
+    val hasBars = h >= 125 && w >= 160
     /** Narrow widget: no bars, and the name goes at the bottom, on the shore, instead of next to the temperature. */
-    @JvmField val narrow = w < 160 && h >= 100
-    @JvmField val margin = max(8, round(w * .07f))
-    @JvmField val ground = if (hasBars) h - 50 else if (narrow) h - (if (top == 0) 50 else 34) else h - 7
-    @JvmField val horizon = round(ground * (if (hasBars) .67f else .74f))
-    @JvmField val night = state.dayPart == NIGHT
-    @JvmField val overcast = state.sky >= OVERCAST
+    val narrow = w < 160 && h >= 100
+    val margin = max(8, round(w * .07f))
+    val ground = if (hasBars) h - 50 else if (narrow) h - (if (top == 0) 50 else 34) else h - 7
+    val horizon = round(ground * (if (hasBars) .67f else .74f))
+    val night = state.dayPart == NIGHT
+    val overcast = state.sky >= OVERCAST
     /** Overall brightness. */
-    @JvmField val brightness = if (night) .58f else 1f
+    val brightness = if (night) .58f else 1f
     private val ramps = ramps(palette(state))
-    @JvmField val pal: IntArray = ramps[SKY]
-    @JvmField val tones = FloatArray(w * h)
-    @JvmField val materials = ByteArray(w * h)
+    val pal: IntArray = ramps[SKY]
+    val tones = FloatArray(w * h)
+    val materials = ByteArray(w * h)
     /** Pixels with a fixed color from the extended palette, or 0. */
     private val fixed = ByteArray(w * h)
     /** Material that [put] paints with. */
-    @JvmField var material = SKY
+    var material = SKY
     /** Moving things are painted separately by whoever shows the scene (the app), instead of being baked into the frame. */
-    @JvmField var live = false
-    @JvmField val sunR = max(6, round(min(w.toFloat(), h * 1.1f) * .058f))
-    @JvmField val sunX: Int
-    @JvmField val sunY: Int
+    var live = false
+    val sunR = max(6, round(min(w.toFloat(), h * 1.1f) * .058f))
+    val sunX: Int
+    val sunY: Int
 
     init {
         val f = max(0f, min(1f, state.progress))
@@ -731,9 +731,8 @@ class Scene @JvmOverloads constructor(
             arrayOf(intArrayOf(4, 5, 1, 5, 0, 4, 0, 1, 1, 0, 3, 0, 4, 1, 4, 9, 3, 10, 1, 10, 0, 9)),
         )
 
-        @JvmStatic fun pal(e: State): IntArray = ramps(palette(e))[SKY]
+        fun pal(e: State): IntArray = ramps(palette(e))[SKY]
 
-        @JvmStatic
         @Synchronized
         fun ramps(p: Int): Array<IntArray> {
             CACHE[p]?.let { return it }
@@ -764,7 +763,6 @@ class Scene @JvmOverloads constructor(
         }
 
         /** Sky that matches a WMO weather code. */
-        @JvmStatic
         fun skyOf(c: Int): Int = when {
             c >= 95 -> STORM
             c in 71..77 || c == 85 || c == 86 -> SNOW
@@ -775,7 +773,6 @@ class Scene @JvmOverloads constructor(
             else -> CLEAR
         }
 
-        @JvmStatic
         fun palette(e: State): Int {
             if (e.dayPart == NIGHT) return if (e.sky >= OVERCAST && e.sky != SNOW) 6 else 0
             return when (e.sky) {

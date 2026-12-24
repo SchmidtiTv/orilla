@@ -8,7 +8,7 @@ import android.content.SharedPreferences
 import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.os.Build
-import dev.nonit0.orilla.Language
+import dev.nonit0.orilla.R
 import dev.nonit0.orilla.weather.Weather
 import dev.nonit0.orilla.widget.Widget
 import java.io.File
@@ -53,9 +53,9 @@ class AppUpdater : BroadcastReceiver() {
                     }
                 }
             }
-            PackageInstaller.STATUS_FAILURE_STORAGE -> error = Language.t("No hay sitio en el móvil para instalarla.", "Not enough space on the phone to install it.")
-            PackageInstaller.STATUS_FAILURE_ABORTED -> error = Language.t("Instalación cancelada.", "Installation cancelled.")
-            else -> error = Language.t("Android no ha dejado instalarla.", "Android did not allow the installation.")
+            PackageInstaller.STATUS_FAILURE_STORAGE -> error = c.getString(R.string.install_no_space)
+            PackageInstaller.STATUS_FAILURE_ABORTED -> error = c.getString(R.string.install_cancelled)
+            else -> error = c.getString(R.string.install_refused)
         }
         listener?.run()
     }
@@ -66,24 +66,22 @@ class AppUpdater : BroadcastReceiver() {
         private const val MAX_BYTES = 30 shl 20
 
         /** App screens in view: with any of them open nothing is installed by surprise. */
-        @JvmField var foreground = 0
+        var foreground = 0
         /** Set by whichever screen is in view; called on the main thread. */
-        @JvmField var listener: Runnable? = null
-        @JvmField var error = ""
+        var listener: Runnable? = null
+        var error = ""
         private var installing = false
 
         /** Version that has already been answered "Not now" since the app was opened. */
-        @JvmField var postponed: String? = null
+        var postponed: String? = null
 
-        @JvmStatic fun prefs(c: Context): SharedPreferences = c.getSharedPreferences("version", Context.MODE_PRIVATE)
+        fun prefs(c: Context): SharedPreferences = c.getSharedPreferences("version", Context.MODE_PRIVATE)
 
-        @JvmStatic fun installed(c: Context): String = checkNotNull(c.packageManager.getPackageInfo(c.packageName, 0).versionName)
+        fun installed(c: Context): String = checkNotNull(c.packageManager.getPackageInfo(c.packageName, 0).versionName)
 
         /** Number of the published version if it is newer than this one, or null. */
-        @JvmStatic
         fun available(c: Context): String? = prefs(c).getString("ultima", null)?.takeIf { compare(it, installed(c)) > 0 }
 
-        @JvmStatic
         fun compare(a: String, b: String): Int {
             val x = a.split(".")
             val y = b.split(".")
@@ -94,30 +92,27 @@ class AppUpdater : BroadcastReceiver() {
             return 0
         }
 
-        @JvmStatic fun canAutoInstall(): Boolean = Build.VERSION.SDK_INT >= 31
-        @JvmStatic fun hasPermission(c: Context): Boolean = c.packageManager.canRequestPackageInstalls()
-        @JvmStatic fun wantsAuto(c: Context): Boolean = canAutoInstall() && prefs(c).getBoolean("sola", false)
-        @JvmStatic fun isAuto(c: Context): Boolean = wantsAuto(c) && hasPermission(c)
+        fun canAutoInstall(): Boolean = Build.VERSION.SDK_INT >= 31
+        fun hasPermission(c: Context): Boolean = c.packageManager.canRequestPackageInstalls()
+        fun wantsAuto(c: Context): Boolean = canAutoInstall() && prefs(c).getBoolean("sola", false)
+        fun isAuto(c: Context): Boolean = wantsAuto(c) && hasPermission(c)
 
         /** Whether to show the dialog when the app opens. If it is going to install itself there is no need to bother anyone. */
-        @JvmStatic
         fun shouldPrompt(c: Context): Boolean {
             val v = available(c)
             if (v == null || v == postponed || v == prefs(c).getString("callada", "")) return false
             return !isAuto(c) || v == prefs(c).getString("fallida", "")
         }
 
-        @JvmStatic fun mute(c: Context) { prefs(c).edit().putString("callada", available(c)).commit() }
+        fun mute(c: Context) { prefs(c).edit().putString("callada", available(c)).commit() }
 
         /** When the app opens, it checks at most once an hour. */
-        @JvmStatic
         fun shouldCheck(c: Context): Boolean {
             val age = System.currentTimeMillis() - prefs(c).getLong("mirado", 0)
             return age < 0 || age > Weather.HOUR
         }
 
         /** Asks GitHub which version is the latest. Uses the website's redirect, which does not have the API's limit per IP. */
-        @JvmStatic
         fun check(c: Context): Boolean {
             try {
                 val h = URL("$REPO/latest").openConnection() as HttpURLConnection
@@ -138,7 +133,6 @@ class AppUpdater : BroadcastReceiver() {
         }
 
         /** Downloads the new version and hands it to Android. The result arrives in [onReceive]. */
-        @JvmStatic
         @Throws(IOException::class)
         fun install(c: Context, manual: Boolean) {
             val v = available(c) ?: return

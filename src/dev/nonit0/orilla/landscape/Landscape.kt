@@ -1,6 +1,5 @@
 package dev.nonit0.orilla.landscape
 
-import dev.nonit0.orilla.Language
 import dev.nonit0.orilla.scene.Scene
 import kotlin.math.ceil
 import kotlin.math.min
@@ -21,7 +20,6 @@ object Landscape {
      * The one that suits a place. [elevations]: that of the place and those of three circles of 8 points at 3, 7 and 12 km
      * (the sea comes out as 0). [population] and [rainfall] (mm a year) are NaN when unknown.
      */
-    @JvmStatic
     fun classify(elevations: DoubleArray, population: Double, rainfall: Double): Int {
         val sea = (1..min(16, elevations.size - 1)).count { elevations[it] == 0.0 }
         val highest = elevations.max()
@@ -35,15 +33,6 @@ object Landscape {
         }
     }
 
-    @JvmStatic
-    fun name(p: Int): String = when (p) {
-        COAST -> Language.t("Costa", "Coast")
-        CITY -> Language.t("Ciudad", "City")
-        MEADOW -> Language.t("Prado", "Meadow")
-        DESERT -> Language.t("Desierto", "Desert")
-        else -> Language.t("Lago", "Lake")
-    }
-
     fun paint(s: Scene, n: Int) = when (s.state.landscape) {
         COAST -> s.paintCoast(n)
         CITY -> s.paintCity(n)
@@ -52,7 +41,6 @@ object Landscape {
     }
 
     /** The app draws them separately, at whatever second it is; in the widget they are part of its 4 frames. */
-    @JvmStatic
     fun movers(s: Scene, seconds: Double): List<Mover> = when (if (s.state.skeleton) LAKE else s.state.landscape) {
         CITY -> traffic(s, seconds, true)
         MEADOW -> goats(s, seconds, true)

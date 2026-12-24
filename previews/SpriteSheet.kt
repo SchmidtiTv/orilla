@@ -47,7 +47,7 @@ object SpriteSheet {
             val d = 1797980400000L + i * day
             val r = Astronomy.moon(d, d + day, 40.42, -3.70)
             val f = Astronomy.phase(d + day / 2)
-            println("Madrid: moon rises ${Date(r[0])}, sets ${Date(r[1])}, ${Astronomy.name(f)} $f")
+            println("Madrid: moon rises ${Date(r[0])}, sets ${Date(r[1])}, phase ${Astronomy.phaseIndex(f)} of 8 ($f)")
         }
     }
 }

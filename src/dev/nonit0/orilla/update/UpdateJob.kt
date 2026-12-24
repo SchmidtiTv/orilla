@@ -31,7 +31,6 @@ class UpdateJob : JobService() {
         fun schedule(c: Context) = schedule(c, WEATHER, 30 * Weather.MINUTE)
         fun cancel(c: Context) = c.getSystemService(JobScheduler::class.java).cancel(WEATHER)
 
-        @JvmStatic
         fun scheduleVersionCheck(c: Context) {
             if (AppUpdater.wantsAuto(c)) schedule(c, VERSION, 24 * Weather.HOUR)
             else c.getSystemService(JobScheduler::class.java).cancel(VERSION)

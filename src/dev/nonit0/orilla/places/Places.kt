@@ -13,20 +13,18 @@ object Places {
 
     private fun p(c: Context): SharedPreferences = c.getSharedPreferences("sitios", Context.MODE_PRIVATE)
 
-    @JvmStatic fun all(c: Context): MutableList<Int> = (p(c).getString("lista", null) ?: "0").split(",").mapTo(ArrayList()) { it.toInt() }
+    fun all(c: Context): MutableList<Int> = (p(c).getString("lista", null) ?: "0").split(",").mapTo(ArrayList()) { it.toInt() }
     private fun save(c: Context, l: List<Int>) { p(c).edit().putString("lista", l.joinToString(",")).commit() }
 
     /** The last one viewed in the app. */
-    @JvmStatic
     fun viewed(c: Context): Int {
         val l = all(c)
         val s = p(c).getInt("visto", l[0])
         return if (s in l) s else l[0]
     }
 
-    @JvmStatic fun setViewed(c: Context, s: Int) { p(c).edit().putInt("visto", s).commit() }
+    fun setViewed(c: Context, s: Int) { p(c).edit().putInt("visto", s).commit() }
 
-    @JvmStatic
     fun add(c: Context, name: String, lat: Double, lon: Double): Int = synchronized(this) {
         val l = all(c)
         l.firstOrNull { Weather.isAt(c, it, lat, lon) }?.let { return it }
@@ -43,7 +41,6 @@ object Places {
         return s
     }
 
-    @JvmStatic
     fun remove(c: Context, s: Int) {
         synchronized(this) {
             val l = all(c)
@@ -54,11 +51,10 @@ object Places {
     }
 
     /** The place added with "Use my location", which follows the phone, or -1. */
-    @JvmStatic fun here(c: Context): Int = all(c).firstOrNull { Weather.prefs(c, it).getBoolean("aqui", false) } ?: -1
-    @JvmStatic fun setHere(c: Context, s: Int) { for (i in all(c)) Weather.prefs(c, i).edit().putBoolean("aqui", i == s).commit() }
+    fun here(c: Context): Int = all(c).firstOrNull { Weather.prefs(c, it).getBoolean("aqui", false) } ?: -1
+    fun setHere(c: Context, s: Int) { for (i in all(c)) Weather.prefs(c, i).edit().putBoolean("aqui", i == s).commit() }
 
     /** If the phone has gone far away, that place becomes wherever it is now. Not on the main thread. Returns whether it changed. */
-    @JvmStatic
     fun followDevice(c: Context): Boolean {
         val s = here(c)
         if (s < 0 || c.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) return false
@@ -75,7 +71,6 @@ object Places {
     }
 
     /** A new widget takes the first place that no other widget has yet. */
-    @JvmStatic
     fun forWidget(c: Context, widget: Int, placed: IntArray): Int = synchronized(this) {
         val l = all(c)
         val saved = p(c).getInt("w$widget", -1)
@@ -87,6 +82,6 @@ object Places {
         return s
     }
 
-    @JvmStatic fun setWidget(c: Context, widget: Int, s: Int) { p(c).edit().putInt("w$widget", s).commit() }
-    @JvmStatic fun removeWidget(c: Context, widget: Int) { p(c).edit().remove("w$widget").commit() }
+    fun setWidget(c: Context, widget: Int, s: Int) { p(c).edit().putInt("w$widget", s).commit() }
+    fun removeWidget(c: Context, widget: Int) { p(c).edit().remove("w$widget").commit() }
 }

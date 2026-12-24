@@ -1,6 +1,5 @@
 package dev.nonit0.orilla.weather
 
-import dev.nonit0.orilla.Language
 import kotlin.math.abs
 import kotlin.math.asin
 import kotlin.math.atan2
@@ -24,14 +23,12 @@ object Astronomy {
     }
 
     /** 0 new, 0.25 first quarter, 0.5 full, 0.75 last quarter. */
-    @JvmStatic
     fun phase(ms: Long): Float {
         val d = days(ms)
         val f = (moonLongitude(d) - sunLongitude(d)) / 360
         return (f - floor(f)).toFloat()
     }
 
-    @JvmStatic
     fun moonAltitude(ms: Long, lat: Double, lon: Double): Double {
         val d = days(ms)
         val l = moonLongitude(d)
@@ -44,7 +41,6 @@ object Astronomy {
     }
 
     /** {rise, set} between two instants; 0 if there is none that day. */
-    @JvmStatic
     fun moon(from: Long, to: Long, lat: Double, lon: Double): LongArray {
         val r = LongArray(2)
         val step = 300_000L
@@ -58,16 +54,10 @@ object Astronomy {
         return r
     }
 
-    @JvmStatic
-    fun name(f: Float): String {
-        val n = arrayOf(
-            Language.t("Luna nueva", "New moon"), Language.t("Luna creciente", "Waxing crescent"),
-            Language.t("Cuarto creciente", "First quarter"), Language.t("Gibosa creciente", "Waxing gibbous"),
-            Language.t("Luna llena", "Full moon"), Language.t("Gibosa menguante", "Waning gibbous"),
-            Language.t("Cuarto menguante", "Last quarter"), Language.t("Luna menguante", "Waning crescent"),
-        )
+    /** Which of the eight phases it is, from the new moon: the even ones are the four main ones. */
+    fun phaseIndex(f: Float): Int {
         // The four main phases last a day and a half on each side
-        for (i in 0..4) if (abs(f - i / 4f) < .034f) return n[i % 4 * 2]
-        return n[(f * 4).toInt() % 4 * 2 + 1]
+        for (i in 0..4) if (abs(f - i / 4f) < .034f) return i % 4 * 2
+        return (f * 4).toInt() % 4 * 2 + 1
     }
 }

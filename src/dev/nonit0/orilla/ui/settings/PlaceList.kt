@@ -1,0 +1,68 @@
+package dev.nonit0.orilla.ui.settings
+
+import android.content.Context
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import dev.nonit0.orilla.R
+import dev.nonit0.orilla.scene.Scene
+import dev.nonit0.orilla.ui.Painter
+import dev.nonit0.orilla.ui.parts.LocalCell
+import dev.nonit0.orilla.ui.parts.PixelButton
+import dev.nonit0.orilla.ui.parts.rememberBeat
+import dev.nonit0.orilla.weather.Weather
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+private class Preview(val frames: List<ImageBitmap>, val description: String)
+
+private fun preview(c: Context, place: Int, width: Int, height: Int): Preview {
+    val f = Weather.snapshot(c, place, System.currentTimeMillis())
+    return Preview(Painter.paint(c, f, width, height, Scene.FRAMES, false).frames.map { it.asImageBitmap() }, f.description(c.resources))
+}
+
+/** Each place with its landscape, as in the widget. */
+@Composable
+fun PlaceList(saved: Saved, width: Int, canRemove: Boolean, actions: SettingsActions) {
+    for ((i, place) in saved.places.withIndex()) key(place.id) {
+        Box(Modifier.fillMaxWidth().padding(top = if (i == 0) 12.dp else 8.dp)) {
+            PlacePreview(saved, place, width) { actions.onOpenPlace(place.id) }
+            if (canRemove) PixelButton(
+                stringResource(R.string.remove), Modifier.align(Alignment.BottomStart).padding(start = 10.dp, bottom = 10.dp),
+                size = 17, minHeight = 48.dp, description = stringResource(R.string.remove_place, place.name),
+            ) { actions.onRemovePlace(place) }
+        }
+    }
+}
+
+@Composable
+private fun PlacePreview(saved: Saved, place: Place, width: Int, onClick: () -> Unit) {
+    val c = LocalContext.current.applicationContext
+    val height = 74 * LocalCell.current
+    val beat = rememberBeat(420)
+    val preview by produceState<Preview?>(null, saved, width, height) { value = withContext(Dispatchers.Default) { preview(c, place.id, width, height) } }
+    Box(
+        Modifier.fillMaxWidth().height(with(LocalDensity.current) { height.toDp() })
+            .clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = preview?.description ?: place.name }
+    ) { preview?.let { Image(it.frames[beat % it.frames.size], null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds) } }
+}

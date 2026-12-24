@@ -1,10 +1,11 @@
 plugins {
-    id("com.android.application") version "9.5.3"
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
 }
 
 android {
     namespace = "dev.nonit0.orilla"
-    compileSdk = 35
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     // versionCode and versionName come from AndroidManifest.xml, so there is a single place to change them.
     defaultConfig {
@@ -23,6 +24,8 @@ android {
         }
     }
 
+    buildFeatures { compose = true }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -30,11 +33,27 @@ android {
 
     sourceSets.getByName("main") {
         manifest.srcFile("AndroidManifest.xml")
-        java.directories.apply { clear(); add("src") }
         kotlin.directories.apply { clear(); add("src") }
         res.directories.apply { clear(); add("res") }
     }
 }
+
+dependencies {
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.foundation)
+    implementation(libs.androidx.activity.compose)
+}
+
+/** Catalan, Galician, Basque and Asturian speakers are better served by Spanish than by English. */
+abstract class CopySpanish : DefaultTask() {
+    @get:InputFile @get:PathSensitive(PathSensitivity.NONE) abstract val spanish: RegularFileProperty
+    @get:OutputDirectory abstract val output: DirectoryProperty
+    @TaskAction fun copy() {
+        for (language in listOf("ca", "gl", "eu", "ast")) spanish.get().asFile.copyTo(output.file("values-$language/strings.xml").get().asFile, overwrite = true)
+    }
+}
+val copySpanish = tasks.register<CopySpanish>("copySpanish") { spanish = file("res/values-es/strings.xml") }
+androidComponents.onVariants { it.sources.res?.addGeneratedSourceDirectory(copySpanish, CopySpanish::output) }
 
 // The scenes do not depend on Android, so these tools draw them on the computer. They compile as tests, to stay out of the app.
 android.sourceSets.getByName("test") { kotlin.directories.apply { clear(); add("previews") } }

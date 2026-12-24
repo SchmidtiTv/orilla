@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Identity -->
+  <string name="desc">Das Wetter in einer Pixel-Art-Landschaft</string>
+
+  <!-- Language of these texts, for the services that give names of places -->
+  <string name="language">de</string>
+
+  <!-- Units -->
+  <string name="kilometers">Kilometer</string>
+  <string name="miles">Meilen</string>
+  <string name="decimal_mark">,</string>
+
+  <!-- Days, starting with Sunday -->
+  <string-array name="weekdays">
+    <item>Sonntag</item>
+    <item>Montag</item>
+    <item>Dienstag</item>
+    <item>Mittwoch</item>
+    <item>Donnerstag</item>
+    <item>Freitag</item>
+    <item>Samstag</item>
+  </string-array>
+  <string-array name="weekdays_short">
+    <item>So</item>
+    <item>Mo</item>
+    <item>Di</item>
+    <item>Mi</item>
+    <item>Do</item>
+    <item>Fr</item>
+    <item>Sa</item>
+  </string-array>
+  <string name="today">Heute</string>
+  <string name="yesterday">Gestern</string>
+  <string name="tomorrow">Morgen</string>
+
+  <!-- Weather -->
+  <string name="clear">Klar</string>
+  <string name="clear_night">Klare Nacht</string>
+  <string name="mostly_clear">Meist klar</string>
+  <string name="partly_cloudy">Teils bewölkt</string>
+  <string name="cloudy">Bewölkt</string>
+  <string name="fog">Nebel</string>
+  <string name="freezing_fog">Gefrierender Nebel</string>
+  <string name="drizzle">Nieselregen</string>
+  <string name="freezing_rain">Gefrierender Regen</string>
+  <string name="light_rain">Leichter Regen</string>
+  <string name="rain">Regen</string>
+  <string name="heavy_rain">Starker Regen</string>
+  <string name="light_snow">Leichter Schneefall</string>
+  <string name="snow">Schneefall</string>
+  <string name="heavy_snow">Starker Schneefall</string>
+  <string name="showers">Schauer</string>
+  <string name="heavy_showers">Starke Schauer</string>
+  <string name="snow_showers">Schneeschauer</string>
+  <string name="storm">Gewitter</string>
+  <string name="hail_storm">Gewitter mit Hagel</string>
+
+  <!-- Landscape: the line below the name of the place, and what a screen reader says -->
+  <string name="sunrise">Sonnenaufgang %1$s</string>
+  <string name="sunset">Sonnenuntergang %1$s</string>
+  <string name="old_hours">%1$s · Daten von vor %2$s Std.</string>
+  <string name="old_days">%1$s · Daten von vor %2$s Tagen</string>
+  <string name="offline">Offline. Zum Wiederholen tippen</string>
+  <string name="loading">Wetter wird geladen…</string>
+  <string name="spoken_weather">%1$s, %2$s Grad, %3$s</string>
+  <string name="your_places">Deine Orte</string>
+  <string name="now">Jetzt</string>
+  <string name="play_day">Den ganzen Tag abspielen</string>
+
+  <!-- Main screen -->
+  <string name="add_place">Ort hinzufügen</string>
+  <string name="add_place_text">Such eine Stadt oder einen Ort und er bekommt hier seine eigene Landschaft.</string>
+  <string name="find_place">Ort suchen</string>
+  <string name="no_data">Noch keine Daten. Sobald du online bist, erscheint hier das Wetter.</string>
+  <string name="download_failed">Die Daten konnten nicht geladen werden. Prüfe deine Verbindung und versuch es noch einmal.</string>
+  <string name="updated_at">Aktualisiert um %1$s Uhr</string>
+  <string name="updated_on">Aktualisiert um %1$s Uhr am %2$s</string>
+  <string name="update">Aktualisieren</string>
+  <string name="updating">Wird aktualisiert…</string>
+  <string name="places_and_settings">Orte und Einstellungen</string>
+  <string name="credits">Daten von Open-Meteo.com (CC BY 4.0) und CAMS</string>
+
+  <!-- Hours and week -->
+  <string name="range">%1$s bis %2$s</string>
+  <string name="spoken_day">%1$s, %2$s, %3$s bis %4$s</string>
+  <string name="spoken_rain">%1$s, Regen %2$s</string>
+  <string name="week">Die Woche</string>
+
+  <!-- What the cat says -->
+  <string name="wear_storm">Bleib lieber drinnen</string>
+  <string name="wear_snow">Stiefel und Handschuhe</string>
+  <string name="wear_rain">Nimm einen Schirm mit</string>
+  <string name="wear_wind">Halt deine Mütze fest</string>
+  <string name="wear_freezing">Mantel, Mütze und Schal</string>
+  <string name="wear_cold">Mantel und Schal</string>
+  <string name="wear_cool">Eine Jacke reicht</string>
+  <string name="wear_mild">Langärmlig reicht</string>
+  <string name="wear_warm">Kurze Ärmel</string>
+  <string name="wear_hot">Wasser und Schatten</string>
+  <string name="wear_sunscreen">%1$s, dazu Sonnencreme</string>
+  <string name="feels_like">Gefühlt %1$s.</string>
+  <string name="go_out">Am besten raus: von\u00A0%1$s:00 bis\u00A0%2$s:00.</string>
+  <string name="go_out_wet">Keine trockene Phase in Sicht; am ehesten von\u00A0%1$s:00 bis\u00A0%2$s:00.</string>
+  <string name="little_daylight">Heute bleibt nicht mehr viel Tageslicht.</string>
+
+  <!-- Sun and moon -->
+  <string name="sun_and_moon">Sonne und Mond</string>
+  <string name="sun_text">Aufgang um %1$s, Untergang um %2$s. Das sind %3$s Std. %4$s Min. Tageslicht.</string>
+  <string name="sun_none">Heute geht die Sonne nicht auf oder nicht unter.</string>
+  <string name="rises_at">Aufgang um %1$s</string>
+  <string name="sets_at">Untergang um %1$s</string>
+  <string-array name="moon_phases">
+    <item>Neumond</item>
+    <item>Zunehmende Sichel</item>
+    <item>Erstes Viertel</item>
+    <item>Zunehmender Mond</item>
+    <item>Vollmond</item>
+    <item>Abnehmender Mond</item>
+    <item>Letztes Viertel</item>
+    <item>Abnehmende Sichel</item>
+  </string-array>
+
+  <!-- The air -->
+  <string name="air_title">Die Luft zu dieser Stunde</string>
+  <string name="no_gauge">Keine Daten für diese Stunde</string>
+  <string name="wind">Wind</string>
+  <string name="wind_detail">%1$s. Böen bis %2$s</string>
+  <string-array name="bearings">
+    <item>Aus Norden</item>
+    <item>Aus Nordosten</item>
+    <item>Aus Osten</item>
+    <item>Aus Südosten</item>
+    <item>Aus Süden</item>
+    <item>Aus Südwesten</item>
+    <item>Aus Westen</item>
+    <item>Aus Nordwesten</item>
+  </string-array>
+  <string name="humidity">Feuchte</string>
+  <string name="dew_point">Taupunkt %1$s</string>
+  <string name="uv_low">niedrig</string>
+  <string name="uv_moderate">mäßig</string>
+  <string name="uv_high">hoch</string>
+  <string name="uv_very_high">sehr hoch</string>
+  <string name="uv_extreme">extrem</string>
+  <string name="uv_safe">Keine Sonnencreme nötig</string>
+  <string name="uv_sunscreen">Creme dich ein</string>
+  <string name="uv_avoid">Meide direkte Sonne</string>
+  <string name="air">Luft</string>
+  <string name="air_value">Luft: %1$s</string>
+  <string-array name="air_levels">
+    <item>gut</item>
+    <item>ordentlich</item>
+    <item>mäßig</item>
+    <item>schlecht</item>
+    <item>sehr schlecht</item>
+    <item>extrem schlecht</item>
+  </string-array>
+  <string name="particles">PM2,5: %1$s, PM10: %2$s</string>
+  <string name="pressure">Luftdruck</string>
+  <string name="pressure_steady">Luftdruck stabil</string>
+  <string name="pressure_rising">Luftdruck steigt</string>
+  <string name="pressure_falling">Luftdruck fällt</string>
+  <string name="visibility">Sicht</string>
+  <string name="visibility_value">Sicht: %1$s</string>
+  <string name="visibility_far">Bis zu den Bergen</string>
+  <string name="visibility_haze">Etwas Dunst</string>
+  <string name="visibility_poor">Schlechte Sicht</string>
+  <string name="visibility_fog">Dichter Nebel</string>
+
+  <!-- New versions of the app -->
+  <string name="release_banner">Es gibt eine neue Version von Orilla: %1$s.</string>
+  <string name="release_title">Es gibt ein neues Orilla</string>
+  <string name="release_text">Version %1$s ist da, du hast %2$s. Deine Orte und Widgets bleiben, wie sie sind.</string>
+  <string name="install_version">%1$s installieren</string>
+  <string name="downloading">Wird geladen…</string>
+  <string name="not_now">Nicht jetzt</string>
+  <string name="skip_version">Diese Version überspringen</string>
+  <string name="release_failed">Der Download hat nicht geklappt. Prüfe deine Verbindung.</string>
+  <string name="install_no_space">Auf dem Handy ist nicht genug Platz für die Installation.</string>
+  <string name="install_cancelled">Installation abgebrochen.</string>
+  <string name="install_refused">Android hat die Installation nicht zugelassen.</string>
+  <string name="versions">Neue Versionen</string>
+  <string name="version_current">Du hast %1$s.</string>
+  <string name="version_new">Du hast %1$s und es gibt eine neue: %2$s.</string>
+  <string name="auto_on">Orilla sucht einmal am Tag nach neuen Versionen und installiert sie selbst, während du es nicht benutzt.</string>
+  <string name="auto_pending">Damit Orilla sie selbst installieren kann, fehlt noch die Erlaubnis, Apps zu installieren.</string>
+  <string name="auto_offer">Orilla kann neue Versionen selbst installieren. Android fragt dich einmal, ob es Apps installieren darf.</string>
+  <string name="auto_stop">Nicht mehr automatisch installieren</string>
+  <string name="auto_permission">Erlaubnis geben</string>
+  <string name="auto_start">Automatisch installieren</string>
+  <string name="auto_look">Such in den Handy-Einstellungen nach „Unbekannte Apps installieren“.</string>
+  <string name="check_version">Nach neuer Version suchen</string>
+  <string name="check_failed">Die Suche hat nicht geklappt. Versuch es später noch einmal.</string>
+  <string name="check_latest">Du hast die neueste.</string>
+
+  <!-- Places -->
+  <string name="widget_which_place">Welcher Ort kommt in dieses Widget?</string>
+  <string name="add_another">Weiteren hinzufügen</string>
+  <string name="places_full">Du hast schon %1$s Orte. Entferne einen, um einen neuen hinzuzufügen.</string>
+  <string name="remove">Entfernen</string>
+  <string name="remove_place">%1$s entfernen</string>
+  <string name="removed">%1$s entfernt. Falls es dafür ein Widget gab, zeigt es jetzt einen anderen Ort.</string>
+  <string name="search_hint">Stadt oder Ort suchen</string>
+  <string name="search">Suchen</string>
+  <string name="searching">Suche läuft…</string>
+  <string name="search_short">Gib mindestens zwei Buchstaben ein.</string>
+  <string name="search_none">Nichts gefunden für „%1$s“.</string>
+  <string name="search_choose">Wähle einen aus:</string>
+  <string name="search_failed">Die Suche hat nicht geklappt. Prüfe deine Verbindung.</string>
+  <string name="place_loading">Daten für %1$s werden geladen…</string>
+  <string name="place_failed">%1$s ist hinzugefügt, aber die Daten konnten nicht geladen werden. Prüfe deine Verbindung.</string>
+  <string name="places_failed">Es konnten nicht alle Daten geladen werden. Prüfe deine Verbindung.</string>
+  <string name="locate">Mein Standort</string>
+  <string name="locating">Dein Standort wird gesucht…</string>
+  <string name="locate_off">Schalte den Standort ein oder such nach der Stadt.</string>
+  <string name="locate_failed">Dein Standort wurde nicht gefunden. Such nach der Stadt.</string>
+  <string name="locate_denied">Kein Zugriff auf den Standort. Such die Stadt nach ihrem Namen.</string>
+  <string name="my_location">Mein Standort</string>
+
+  <!-- Settings: landscape, widget and units -->
+  <string name="landscape_of">Die Landschaft für %1$s</string>
+  <string name="landscape_auto">Automatisch richtet sie sich nach dem Ort: %1$s.</string>
+  <string name="landscape_others">Um eine andere zu ändern, öffne den Ort zuerst in der App.</string>
+  <string name="automatic">Automatisch</string>
+
+  <!-- In the order of the constants of Landscape -->
+  <string-array name="landscapes">
+    <item>See</item>
+    <item>Küste</item>
+    <item>Stadt</item>
+    <item>Wiese</item>
+    <item>Wüste</item>
+  </string-array>
+  <!-- The same ones, in the middle of a sentence -->
+  <string-array name="landscapes_inline">
+    <item>See</item>
+    <item>Küste</item>
+    <item>Stadt</item>
+    <item>Wiese</item>
+    <item>Wüste</item>
+  </string-array>
+  <string name="widget">Das Widget</string>
+  <string name="widget_help">Tippe auf die Landschaft, um die App zu öffnen, auf einen Balken für die jeweilige Stunde und auf das Dreieck, um den ganzen Tag abzuspielen.</string>
+  <string name="widget_help_several">Du kannst für jeden Ort eins hinzufügen.</string>
+  <string name="widget_help_one">Mit mehr Orten kannst du mehrere gleichzeitig haben.</string>
+  <string name="widget_by_hand">Dein Startbildschirm erlaubt das Hinzufügen von hier aus nicht. Halte eine freie Stelle gedrückt, öffne Widgets und such nach Orilla.</string>
+  <string name="widget_size">Größe %1$s</string>
+  <string name="widget_add">Zum Startbildschirm hinzufügen</string>
+  <string name="widget_add_for">Für %1$s hinzufügen</string>
+  <string name="units">Einheiten</string>
+</resources>

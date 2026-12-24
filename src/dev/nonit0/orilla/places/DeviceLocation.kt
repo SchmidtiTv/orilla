@@ -7,7 +7,7 @@ import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Bundle
 import android.os.Looper
-import dev.nonit0.orilla.Language
+import dev.nonit0.orilla.R
 import dev.nonit0.orilla.weather.Weather
 import java.util.Locale
 import java.util.concurrent.CountDownLatch
@@ -16,7 +16,6 @@ import java.util.concurrent.TimeUnit
 /** Where the phone is, with approximate location. The permission must already be granted. */
 object DeviceLocation {
     /** The last known one, if not older than [maxAge], or null. */
-    @JvmStatic
     fun lastKnown(c: Context, maxAge: Long): Location? {
         val m = c.getSystemService(LocationManager::class.java)
         var best: Location? = null
@@ -31,11 +30,13 @@ object DeviceLocation {
         return best?.takeIf { System.currentTimeMillis() - it.time < maxAge }
     }
 
-    /** A recent one or, if there is none, waits up to 10 s for a new one. Not on the main thread. */
-    fun locate(c: Context): Location? {
-        lastKnown(c, 20 * Weather.MINUTE)?.let { return it }
+    fun isOn(c: Context): Boolean = c.getSystemService(LocationManager::class.java).isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+
+    /** The last known one, if not older than [maxAge], or else a new one, waiting for it up to [seconds]. Not on the main thread. */
+    fun locate(c: Context, maxAge: Long = 20 * Weather.MINUTE, seconds: Long = 10): Location? {
+        lastKnown(c, maxAge)?.let { return it }
+        if (!isOn(c)) return null
         val m = c.getSystemService(LocationManager::class.java)
-        if (!m.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) return null
         val ready = CountDownLatch(1)
         // All of its methods are needed: before Android 11 they have no default implementation
         val listener = object : LocationListener {
@@ -48,7 +49,7 @@ object DeviceLocation {
         }
         try {
             m.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 0, 0f, listener, Looper.getMainLooper())
-            ready.await(10, TimeUnit.SECONDS)
+            ready.await(seconds, TimeUnit.SECONDS)
         } catch (e: SecurityException) {
             return null
         } catch (e: InterruptedException) {
@@ -59,15 +60,14 @@ object DeviceLocation {
         return listener.found
     }
 
-    @JvmStatic
     fun name(c: Context, x: Location): String {
         try {
             @Suppress("DEPRECATION")
-            val a = Geocoder(c, Locale(Language.code())).getFromLocation(x.latitude, x.longitude, 1)
+            val a = Geocoder(c, Locale(c.getString(R.string.language))).getFromLocation(x.latitude, x.longitude, 1)
             a?.firstOrNull()?.locality?.let { return it }
         } catch (e: Exception) {
             // no name, but the coordinates are good
         }
-        return Language.t("Mi ubicación", "My location")
+        return c.getString(R.string.my_location)
     }
 }

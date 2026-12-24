@@ -2,9 +2,10 @@ package dev.nonit0.orilla.weather
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.content.res.Resources
 import android.location.Location
 import android.net.Uri
-import dev.nonit0.orilla.Language
+import dev.nonit0.orilla.R
 import dev.nonit0.orilla.landscape.Landscape
 import dev.nonit0.orilla.scene.Scene
 import java.io.IOException
@@ -39,19 +40,18 @@ object Weather {
     private const val DEFAULT_LAT = "40.42"
     private const val DEFAULT_LON = "-3.70"
 
-    @JvmStatic
     fun isStale(c: Context, s: Int, maxAge: Long): Boolean {
         val p = prefs(c, s)
         val age = System.currentTimeMillis() - p.getLong("bajado", 0)
         return age > maxAge || age < 0 || p.getInt("esquema", 0) != SCHEMA || !p.contains("paraje")
     }
 
-    @JvmStatic fun prefs(c: Context, s: Int): SharedPreferences = c.getSharedPreferences(if (s == 0) "orilla" else "sitio$s", Context.MODE_PRIVATE)
+    fun prefs(c: Context, s: Int): SharedPreferences = c.getSharedPreferences(if (s == 0) "orilla" else "sitio$s", Context.MODE_PRIVATE)
     private fun SharedPreferences.text(key: String, default: String): String = getString(key, default) ?: default
     private fun SharedPreferences.lat() = text("lat", DEFAULT_LAT)
     private fun SharedPreferences.lon() = text("lon", DEFAULT_LON)
 
-    @JvmStatic fun placeName(c: Context, s: Int): String = prefs(c, s).text("lugar", DEFAULT_NAME)
+    fun placeName(c: Context, s: Int): String = prefs(c, s).text("lugar", DEFAULT_NAME)
     fun latitude(c: Context, s: Int): Double = prefs(c, s).lat().toDouble()
     fun longitude(c: Context, s: Int): Double = prefs(c, s).lon().toDouble()
 
@@ -69,7 +69,6 @@ object Weather {
         return twoDecimals(lat) == p.getString("lat", "") && twoDecimals(lon) == p.getString("lon", "")
     }
 
-    @JvmStatic
     @Throws(IOException::class)
     fun fetch(url: String): String {
         val h = URL(url).openConnection() as HttpURLConnection
@@ -104,7 +103,7 @@ object Weather {
             val e = p.edit().putString("datos", t).putLong("bajado", System.currentTimeMillis()).putInt("esquema", SCHEMA)
             if (air != null) e.putString("aire", air)
             e.commit()
-            if (!p.contains("paraje")) findLandscape(p, lat, lon)
+            if (!p.contains("paraje")) findLandscape(p, c.getString(R.string.language), lat, lon)
             return true
         } catch (e: IOException) {
             return false
@@ -130,14 +129,14 @@ object Weather {
 
     // ---------- the landscape of the place ----------
     /** The one picked by hand or, if none, the one that suits the place. */
-    @JvmStatic fun landscape(c: Context, s: Int): Int = manualLandscape(c, s).let { if (it >= 0) it else automaticLandscape(c, s) }
-    @JvmStatic fun automaticLandscape(c: Context, s: Int): Int = prefs(c, s).getInt("paraje", Landscape.LAKE)
+    fun landscape(c: Context, s: Int): Int = manualLandscape(c, s).let { if (it >= 0) it else automaticLandscape(c, s) }
+    fun automaticLandscape(c: Context, s: Int): Int = prefs(c, s).getInt("paraje", Landscape.LAKE)
     /** Picked in the settings, or -1 when automatic. */
-    @JvmStatic fun manualLandscape(c: Context, s: Int): Int = prefs(c, s).getInt("paisaje", -1)
-    @JvmStatic fun setLandscape(c: Context, s: Int, p: Int) { prefs(c, s).edit().putInt("paisaje", p).commit() }
+    fun manualLandscape(c: Context, s: Int): Int = prefs(c, s).getInt("paisaje", -1)
+    fun setLandscape(c: Context, s: Int, p: Int) { prefs(c, s).edit().putInt("paisaje", p).commit() }
 
     /** Checks once per place what it is like: sea and mountains nearby, population and rainfall. If something fails, the next download tries again. */
-    private fun findLandscape(p: SharedPreferences, lat: String, lon: String) {
+    private fun findLandscape(p: SharedPreferences, language: String, lat: String, lon: String) {
         val la = lat.toDouble()
         val lo = lon.toDouble()
         val scale = max(.05, cos(Math.toRadians(la)))
@@ -152,7 +151,7 @@ object Weather {
         try {
             val e = JSONObject(fetch("https://api.open-meteo.com/v1/elevation?latitude=$lats&longitude=$lons")).getJSONArray("elevation")
             val elevations = DoubleArray(e.length()) { e.optDouble(it) }
-            val people = population(p.text("lugar", DEFAULT_NAME), la, lo)
+            val people = population(p.text("lugar", DEFAULT_NAME), language, la, lo)
             var r = Landscape.classify(elevations, people, Double.NaN)
             if (r != Landscape.COAST && r != Landscape.CITY) {
                 val year = Calendar.getInstance().get(Calendar.YEAR) - 1
@@ -176,8 +175,8 @@ object Weather {
     }
 
     /** Population of the place with that name that is close by, or NaN. */
-    private fun population(name: String, la: Double, lo: Double): Double {
-        val r = JSONObject(fetch("https://geocoding-api.open-meteo.com/v1/search?count=10&language=" + Language.code() + "&name=" + Uri.encode(name)))
+    private fun population(name: String, language: String, la: Double, lo: Double): Double {
+        val r = JSONObject(fetch("https://geocoding-api.open-meteo.com/v1/search?count=10&language=$language&name=" + Uri.encode(name)))
             .optJSONArray("results") ?: return Double.NaN
         var best = Double.NaN
         for (i in 0 until r.length()) {
@@ -194,14 +193,14 @@ object Weather {
     class Forecast internal constructor(p: SharedPreferences) {
         private val hourly: JSONObject
         private val daily: JSONObject
-        @JvmField val current: JSONObject?
+        val current: JSONObject?
         private val air: JSONObject?
-        @JvmField val zone: TimeZone
+        val zone: TimeZone
         private val hourTimes: JSONArray
         private val dayTimes: JSONArray
-        @JvmField val lat = p.lat().toDouble()
-        @JvmField val lon = p.lon().toDouble()
-        @JvmField val fetchedAt = p.getLong("bajado", 0)
+        val lat = p.lat().toDouble()
+        val lon = p.lon().toDouble()
+        val fetchedAt = p.getLong("bajado", 0)
         /** For each day, the position of each of its 24 hours in the list; null if the day has no data. */
         private val slots: Array<IntArray?>
 
@@ -284,7 +283,6 @@ object Weather {
     @Volatile private var fahrenheit = false
 
     /** The one chosen in the settings or, if untouched, the usual one in the phone's country. */
-    @JvmStatic
     fun isFahrenheit(c: Context): Boolean {
         val l = Locale.getDefault()
         val mu = l.getUnicodeLocaleType("mu")     // temperature preference of Android 14
@@ -293,44 +291,43 @@ object Weather {
         return fahrenheit
     }
 
-    @JvmStatic
     fun setFahrenheit(c: Context, on: Boolean) {
         settings(c).edit().putBoolean("fahrenheit", on).commit()
         fahrenheit = on
     }
 
-    @JvmStatic fun degrees(celsius: Double): Long = Math.round(if (fahrenheit) celsius * 1.8 + 32 else celsius)
+    fun degrees(celsius: Double): Long = Math.round(if (fahrenheit) celsius * 1.8 + 32 else celsius)
 
     // Same with wind and distances: they are stored in kilometers
     @Volatile private var miles = false
 
-    @JvmStatic
     fun isMiles(c: Context): Boolean {
         val p = Locale.getDefault().country
         miles = settings(c).getBoolean("millas", p.isNotEmpty() && "US PR GU VI AS MP UM GB LR".contains(p))
         return miles
     }
 
-    @JvmStatic
     fun setMiles(c: Context, on: Boolean) {
         settings(c).edit().putBoolean("millas", on).commit()
         miles = on
     }
 
     private fun inUnit(km: Double): Double = if (miles) km / 1.609344 else km
-    @JvmStatic fun wind(kmh: Double): String = Math.round(inUnit(kmh)).toString() + (if (miles) " mph" else " km/h")
-    @JvmStatic fun gust(kmh: Double): String = Math.round(inUnit(kmh)).toString()
+    fun wind(r: Resources, kmh: Double): String = "${gust(kmh)} " + r.getString(if (miles) R.string.mph else R.string.kmh)
+    fun gust(kmh: Double): String = Math.round(inUnit(kmh)).toString()
 
-    @JvmStatic
-    fun distance(km: Double): String {
+    fun distance(r: Resources, km: Double): String {
         val v = inUnit(km)
-        if (!miles) return if (v < 1) "${Math.round(v * 1000)} m" else "${Math.round(v)} km"
-        return (if (v < 1) "%.1f".format(Locale.ROOT, v).replace(".", Language.t(",", ".")) else Math.round(v).toString()) + " mi"
+        val near = v < 1
+        return when {
+            miles -> (if (near) "%.1f".format(Locale.ROOT, v).replace(".", r.getString(R.string.decimal_mark)) else "${Math.round(v)}") + " " + r.getString(R.string.mi)
+            near -> "${Math.round(v * 1000)} " + r.getString(R.string.m)
+            else -> "${Math.round(v)} " + r.getString(R.string.km)
+        }
     }
 
     // ---------- what is shown ----------
     /** The saved forecast, or null if there is none or it cannot be read. */
-    @JvmStatic
     fun forecast(c: Context, s: Int): Forecast? {
         isFahrenheit(c)
         isMiles(c)
@@ -345,17 +342,20 @@ object Weather {
 
     /** What is shown at a given moment. */
     class Snapshot {
-        @JvmField val state = Scene.State()
-        @JvmField var placeName = ""
-        @JvmField var text = ""
-        @JvmField var clock = ""
+        val state = Scene.State()
+        var placeName = ""
+        var text = ""
+        var clock = ""
+
+        /** For a screen reader. */
+        fun description(r: Resources): String =
+            if (state.hasData) r.getString(R.string.spoken_weather, placeName, "${state.degrees}", text) else "$placeName, $text"
     }
 
     /** The screen for adding a place, in the light of the one being viewed. */
-    @JvmStatic
-    fun plusSnapshot(light: Scene.State): Snapshot {
+    fun plusSnapshot(r: Resources, light: Scene.State): Snapshot {
         val f = Snapshot()
-        f.text = Language.t("Añadir un sitio", "Add a place")
+        f.text = r.getString(R.string.add_place)
         f.state.sky = light.sky
         f.state.dayPart = light.dayPart
         f.state.hasData = false
@@ -364,14 +364,12 @@ object Weather {
     }
 
     /** For the widget: now, or the hour tapped less than a minute ago. */
-    @JvmStatic
     fun snapshot(c: Context, s: Int, now: Long): Snapshot {
         val d = forecast(c, s)
         return snapshot(c, s, d, d?.day(now) ?: 0, pickedMinute(c, s, now), now)
     }
 
     /** Minute of the day picked by tapping a bar of the widget, or -1. */
-    @JvmStatic
     fun pickedMinute(c: Context, s: Int, now: Long): Int {
         val p = prefs(c, s)
         val age = now - p.getLong("elegidaEn", 0)
@@ -379,7 +377,6 @@ object Weather {
     }
 
     /** Landscape of a day and a minute; [pickedMinute] -1 is the present. */
-    @JvmStatic
     fun snapshot(c: Context, placeId: Int, o: Forecast?, day: Int, pickedMinute: Int, now: Long): Snapshot {
         val f = Snapshot()
         f.placeName = placeName(c, placeId)
@@ -392,8 +389,7 @@ object Weather {
             val h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
             e.hour = h
             e.dayPart = if (h < 7 || h > 20) Scene.NIGHT else if (h < 12) Scene.MORNING else Scene.DAY
-            f.text = if (prefs(c, placeId).getBoolean("fallo", false)) Language.t("Sin conexión. Toca para reintentar", "Offline. Tap to try again")
-                else Language.t("Buscando el tiempo…", "Getting the weather…")
+            f.text = c.getString(if (prefs(c, placeId).getBoolean("fallo", false)) R.string.offline else R.string.loading)
             return f
         }
         val today = day == o.day(now)
@@ -426,18 +422,18 @@ object Weather {
             if (day > 0) o.sunset(day - 1) else set - 24 * HOUR,
             if (day + 1 < o.dayCount()) o.sunrise(day + 1) else rise + 24 * HOUR,
         )
-        f.text = name(code, e.dayPart == Scene.NIGHT)
+        f.text = name(c.resources, code, e.dayPart == Scene.NIGHT)
         if (e.sky < Scene.OVERCAST) {
-            if (e.dayPart == Scene.DAWN) f.text = Language.t("Amanece ", "Sunrise ") + clock(rise, o.zone)
-            if (e.dayPart == Scene.SUNSET) f.text = Language.t("Puesta ", "Sunset ") + clock(set, o.zone)
+            if (e.dayPart == Scene.DAWN) f.text = c.getString(R.string.sunrise, clock(rise, o.zone))
+            if (e.dayPart == Scene.SUNSET) f.text = c.getString(R.string.sunset, clock(set, o.zone))
         }
         if (!today) {
-            val d = date(instant, o.zone, true)
+            val d = date(c.resources, instant, o.zone, true)
             f.text = d.substring(0, 1).uppercase(Locale.ROOT) + d.substring(1) + ". " + f.text
         }
         if (now - o.fetchedAt > 3 * HOUR) {
             val age = (now - o.fetchedAt) / HOUR
-            f.text += Language.t(" · datos de hace ", " · data age: ") + (if (age < 48) "$age h" else "${age / 24}" + Language.t(" días", " days"))
+            f.text = if (age < 48) c.getString(R.string.old_hours, f.text, "$age") else c.getString(R.string.old_days, f.text, "${age / 24}")
         }
         return f
     }
@@ -462,7 +458,6 @@ object Weather {
     private fun fraction(m: Long, a: Long, b: Long): Float = max(0f, min(1f, (m - a) / max(1L, b - a).toFloat()))
 
     // ---------- texts ----------
-    @JvmStatic
     fun clock(ms: Long, z: TimeZone): String {
         val c = Calendar.getInstance(z)
         c.timeInMillis = ms
@@ -470,44 +465,34 @@ object Weather {
     }
 
     /** "Thursday 24" or "Thu 24". */
-    @JvmStatic
-    fun date(ms: Long, z: TimeZone, long: Boolean): String {
+    fun date(r: Resources, ms: Long, z: TimeZone, long: Boolean): String {
         val c = Calendar.getInstance(z)
         c.timeInMillis = ms
-        val n = when (c.get(Calendar.DAY_OF_WEEK)) {
-            Calendar.SUNDAY -> Language.t("domingo", "Sunday")
-            Calendar.MONDAY -> Language.t("lunes", "Monday")
-            Calendar.TUESDAY -> Language.t("martes", "Tuesday")
-            Calendar.WEDNESDAY -> Language.t("miércoles", "Wednesday")
-            Calendar.THURSDAY -> Language.t("jueves", "Thursday")
-            Calendar.FRIDAY -> Language.t("viernes", "Friday")
-            else -> Language.t("sábado", "Saturday")
-        }
-        return (if (long) n else n.substring(0, 3)) + " " + c.get(Calendar.DAY_OF_MONTH)
+        val names = r.getStringArray(if (long) R.array.weekdays else R.array.weekdays_short)
+        return names[c.get(Calendar.DAY_OF_WEEK) - Calendar.SUNDAY] + " " + c.get(Calendar.DAY_OF_MONTH)
     }
 
     /** What a WMO weather code is called. */
-    @JvmStatic
-    fun name(code: Int, night: Boolean): String = when (code) {
-        0 -> if (night) Language.t("Noche despejada", "Clear night") else Language.t("Despejado", "Clear")
-        1 -> Language.t("Casi despejado", "Mostly clear")
-        2 -> Language.t("Nubes y claros", "Partly cloudy")
-        3 -> Language.t("Nublado", "Cloudy")
-        45 -> Language.t("Niebla", "Fog")
-        48 -> Language.t("Niebla helada", "Freezing fog")
-        51, 53, 55 -> Language.t("Llovizna", "Drizzle")
-        56, 57, 66, 67 -> Language.t("Lluvia helada", "Freezing rain")
-        61 -> Language.t("Lluvia débil", "Light rain")
-        63 -> Language.t("Lluvia", "Rain")
-        65 -> Language.t("Lluvia fuerte", "Heavy rain")
-        71 -> Language.t("Nieve débil", "Light snow")
-        73, 77 -> Language.t("Nieve", "Snow")
-        75 -> Language.t("Nieve fuerte", "Heavy snow")
-        80, 81 -> Language.t("Chubascos", "Showers")
-        82 -> Language.t("Chubascos fuertes", "Heavy showers")
-        85, 86 -> Language.t("Chubascos de nieve", "Snow showers")
-        95 -> Language.t("Tormenta", "Storm")
-        96, 99 -> Language.t("Tormenta con granizo", "Storm with hail")
-        else -> ""
-    }
+    fun name(r: Resources, code: Int, night: Boolean): String = when (code) {
+        0 -> if (night) R.string.clear_night else R.string.clear
+        1 -> R.string.mostly_clear
+        2 -> R.string.partly_cloudy
+        3 -> R.string.cloudy
+        45 -> R.string.fog
+        48 -> R.string.freezing_fog
+        51, 53, 55 -> R.string.drizzle
+        56, 57, 66, 67 -> R.string.freezing_rain
+        61 -> R.string.light_rain
+        63 -> R.string.rain
+        65 -> R.string.heavy_rain
+        71 -> R.string.light_snow
+        73, 77 -> R.string.snow
+        75 -> R.string.heavy_snow
+        80, 81 -> R.string.showers
+        82 -> R.string.heavy_showers
+        85, 86 -> R.string.snow_showers
+        95 -> R.string.storm
+        96, 99 -> R.string.hail_storm
+        else -> null
+    }?.let { r.getString(it) } ?: ""
 }

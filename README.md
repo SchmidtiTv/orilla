@@ -1,56 +1,57 @@
 # Orilla
 
-![Doce vistas del widget: amanecer, día, atardecer, noche, lluvia, niebla, nieve y tormenta](vista.png)
+![Twelve views of the widget: dawn, day, sunset, night, rain, fog, snow and storm](vista.png)
 
-Widget de Android con el tiempo en pixel art: un paisaje que cambia según la hora, el cielo y la fase de la luna. Datos de Open-Meteo, sin clave ni IA.
+An Android widget that shows the weather in pixel art: a landscape that changes with the time of day, the sky and the phase of the moon. Data from Open-Meteo, with no API key and no AI.
 
-Hay cinco paisajes: lago, costa, ciudad, prado y desierto. Cada sitio coge el suyo, y se puede cambiar a mano.
+There are five landscapes: lake, coast, city, meadow and desert. Each place gets the one that suits it, and you can change it by hand.
 
-![Los cinco paisajes de día, al atardecer, de noche, con lluvia y con nieve](parajes.png)
+![The five landscapes by day, at sunset, at night, in the rain and in the snow](parajes.png)
 
-El widget va en tres tamaños y lleva la hora del móvil.
+The widget comes in three sizes and shows the phone's time.
 
-![Los tres tamaños del widget: 2×2 y 4×4 con la ciudad, 4×2 con el desierto](widgets.png)
+![The three widget sizes: 2×2 and 4×4 with the city, 4×2 with the desert](widgets.png)
 
-Al tocarlo se abre la app, con el día por horas y un consejo de abrigo.
+Tapping it opens the app, with the day hour by hour and advice on what to wear.
 
 <p>
-<img src="app.png" width="24%" alt="La app en Cádiz al atardecer, con el lago">
-<img src="app-ciudad.png" width="24%" alt="La app en Madrid, con la ciudad">
-<img src="app-desierto.png" width="24%" alt="La app en Merzouga, con el desierto">
-<img src="app-prado.png" width="24%" alt="La app en Madrid con el prado, elegido a mano">
+<img src="app.png" width="24%" alt="The app in Cádiz at sunset, with the lake">
+<img src="app-ciudad.png" width="24%" alt="The app in Madrid, with the city">
+<img src="app-desierto.png" width="24%" alt="The app in Merzouga, with the desert">
+<img src="app-prado.png" width="24%" alt="The app in Madrid with the meadow, picked by hand">
 </p>
 
-## Instalar
+## Install
 
-Descarga `orilla.apk` desde [Releases](https://github.com/Nonit0/orilla/releases/latest). Hace falta Android 8 o posterior.
+Download `orilla.apk` from [Releases](https://github.com/Nonit0/orilla/releases/latest). It needs Android 8 or later.
 
-- La primera vez, Android pide permiso para instalar apps desde el navegador.
-- Play Protect puede ofrecer analizarla, porque no está en Google Play. Acepta el análisis y sigue.
-- La app no lleva anuncios ni cuentas. La ubicación aproximada es opcional y solo se pide al pulsar «Usar mi ubicación».
+- The first time, Android asks for permission to install apps from the browser.
+- Play Protect may offer to scan it, because it is not on Google Play. Accept the scan and continue.
+- The app has no ads and no accounts. Approximate location is optional, and the app only asks for it when you tap “Use my location”.
 
-En el widget, el paisaje abre la app, cada barra enseña su hora y el triángulo recorre el día entero. Sin elegir ciudad sale Madrid. Hay tres tamaños, 2×2, 4×2 y 4×4, y los tres se pueden estirar. El de 2×2 va sin barras. La hora del widget es la del móvil, en 12 o 24 horas según lo tengas puesto.
+In the widget, the landscape opens the app, each bar shows its hour and the triangle plays the whole day. Until you choose a city, it shows Madrid. There are three sizes, 2×2, 4×2 and 4×4, and all three can be resized. The 2×2 one has no bars. The time in the widget is the phone's, in 12-hour or 24-hour format depending on your settings.
 
-Las temperaturas salen en °C o en °F y el viento en km/h o en mph según el país del móvil; se cambia en «Sitios y ajustes».
+Temperatures are in °C or °F and wind is in km/h or mph depending on the phone's country; you can change this in “Places and settings”.
 
-En la ciudad pasan coches y gente, en el prado pasta una cabra y por el desierto cruzan camellos. Cada sitio coge el suyo según tenga cerca mar o montañas, cuánta gente viva y lo que llueva; en «Sitios y ajustes» se puede poner otro a mano.
+Cars and people pass through the city, a goat grazes in the meadow and camels cross the desert. Each place gets its landscape based on whether there is sea or mountains nearby, how many people live there and how much it rains; you can pick another one by hand in “Places and settings”.
 
-El sitio que añades con «Usar mi ubicación» va contigo: al abrir la app, si te has movido más de 6 km, cambia al lugar nuevo y a su paisaje.
+The place you add with “Use my location” goes with you: when you open the app after moving more than 6 km (about 4 miles), it switches to the new place and its landscape.
 
-Puedes guardar hasta ocho sitios. En la app se pasa de uno a otro deslizando el paisaje; pasado el último sale un «+» para añadir otro. Cada widget puede enseñar uno distinto. Al deslizar a otro sitio en la app cambia el widget desde el que se abrió, o el único que haya. Al tocar el nombre de la ciudad se ven todos juntos.
+You can save up to eight places. In the app, swipe the landscape to go from one to another; after the last one there is a “+” to add another. Each widget can show a different one. Swiping to another place in the app also changes the widget you opened it from, or the only one there is. Tap the name of the city to see them all together.
 
-La app y el widget salen en el idioma del móvil: castellano o, con cualquier otro, inglés. Con el móvil en catalán, gallego, euskera o asturiano salen en castellano.
+The app and the widget follow the phone's language: English, Spanish or German, and English for any other language. On phones set to Catalan, Galician, Basque or Asturian, they are in Spanish.
 
-## Actualizar
+## Update
 
-Al abrir la app, si hay versión nueva sale una ventana con un botón para actualizar. Se puede dejar para luego o callar esa versión. Android pide confirmar la instalación y, la primera vez, dejar que Orilla instale apps. Con Android 12 o posterior también puede instalarla sola: se activa en Ajustes, «Instalarlas solas», y hay que permitir una vez que Orilla instale apps. Play Protect puede pedir analizarla la primera vez que ve una versión; si se rechaza, la app no insiste y deja el botón. Para saber si hay versión nueva pregunta a GitHub, como mucho una vez por hora y solo al abrirla, o una vez al día si se instala sola; no manda ningún dato tuyo. Quien tenga la 1.5 debe instalar la 1.5.1 a mano.
+When you open the app and there is a new version, a window appears with a button to update. You can leave it for later or skip that version. Android asks you to confirm the installation and, the first time, to let Orilla install apps. On Android 12 or later it can also install new versions by itself: turn it on in “Places and settings” with “Install them automatically”, and allow Orilla to install apps once. Play Protect may ask to scan a version the first time it sees it; if you decline, the app does not insist and leaves the button there. To find out whether there is a new version it asks GitHub, at most once an hour and only when you open it, or once a day if it installs them by itself; it does not send any of your data. If you have 1.5, you need to install 1.5.1 by hand.
 
-## Compilar
+## Build
 
-- `./gradlew installDebug` instala la versión de desarrollo en el móvil conectado, con su propio identificador, al lado de la normal.
-- `./build.sh` genera `build/orilla.apk` firmado (usa el SDK de `ANDROID_HOME`, de `local.properties` o de `~/Android/Sdk`).
-- El código está en `src/dev/nonit0/orilla`, por paquetes: `scene` (el lago, lo común a todos y los dibujos pequeños), `landscape` (los otros cuatro paisajes, uno por archivo), `weather` (baja y lee los datos), `places` (los sitios guardados), `widget`, `update` (el trabajo de cada media hora y las versiones nuevas) y `ui` (las pantallas).
-- `scene` y `landscape` no dependen de Android. `./gradlew landscapes` saca todos los paisajes en `build/landscapes.png`; `skies`, todos los cielos, y `sprites`, los dibujos pequeños, sin emulador. `./gradlew assets` rehace el icono y las vistas previas del selector de widgets.
-- Para publicar: subir `versionCode` y `versionName`, y crear un release `vX.Y` con el archivo `orilla.apk`. La app lee el número de la etiqueta.
-- `clave.jks` y `clave.pass` no van al repo. Sin ellas no se puede actualizar la app instalada: hay que guardarlas.
-- La letra es Soft Type, con licencia OFL (`LICENCIA-FUENTE.txt`).
+- `./gradlew installDebug` installs the development version on the connected phone, with its own ID, next to the regular one.
+- `./build.sh` creates a signed `build/orilla.apk` (it uses the SDK from `ANDROID_HOME`, `local.properties` or `~/Android/Sdk`).
+- The code is in `src/dev/nonit0/orilla`, organized by package: `scene` (the lake, what all landscapes share and the small drawings), `landscape` (the other four landscapes, one per file), `weather` (downloads and reads the data), `places` (the saved places), `widget`, `update` (the half-hourly job and new versions) and `ui` (the screens, in Compose: `home`, the main one; `settings`; and `parts`, the shared buttons and frames).
+- The texts are in `res/values/strings.xml` (English), `res/values-es/strings.xml` (Spanish) and `res/values-de/strings.xml` (German); the build copies the Spanish ones for Catalan, Galician, Basque and Asturian. Library versions are in `gradle/libs.versions.toml`.
+- `scene` and `landscape` do not depend on Android. `./gradlew landscapes` draws all the landscapes in `build/landscapes.png`; `skies` draws every sky and `sprites` the small drawings, all without an emulator. `./gradlew assets` redraws the icon and the previews in the widget picker.
+- To publish: raise `versionCode` and `versionName`, and create a `vX.Y` release with the file `orilla.apk`. The app reads the number from the tag.
+- `clave.jks` and `clave.pass` do not go in the repo. Without them the installed app cannot be updated, so keep them safe.
+- The font is Soft Type, under the OFL license (`LICENCIA-FUENTE.txt`).

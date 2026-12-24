@@ -53,6 +53,8 @@ class SettingsState(val purpose: Purpose, saved: Saved, versions: Versions) {
 interface SettingsActions {
     fun onOpenPlace(place: Int)
     fun onRemovePlace(place: Place)
+    /** [order]: the numbers of all the places. */
+    fun onSortPlaces(order: List<Int>)
     fun onSearch()
     fun onLocate()
     fun onChoose(found: FoundPlace)

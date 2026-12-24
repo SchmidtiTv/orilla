@@ -37,7 +37,7 @@ Cars and people pass through the city, a goat grazes in the meadow and camels cr
 
 The place you add with “Use my location” goes with you: when you open the app after moving more than 6 km (about 4 miles), it switches to the new place and its landscape.
 
-You can save up to eight places. In the app, swipe the landscape to go from one to another; after the last one there is a “+” to add another. Each widget can show a different one. Swiping to another place in the app also changes the widget you opened it from, or the only one there is. Tap the name of the city to see them all together.
+You can save up to eight places. In the app, swipe the landscape to go from one to another; after the last one there is a “+” to add another. Each widget can show a different one. Swiping to another place in the app also changes the widget you opened it from, or the only one there is. Tap the name of the city to see them all together; there you can drag them by the handle on the right to change their order.
 
 The app and the widget follow the phone's language: English, Spanish or German, and English for any other language. On phones set to Catalan, Galician, Basque or Asturian, they are in Spanish.
 

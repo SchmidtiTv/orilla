@@ -2,8 +2,10 @@ package dev.nonit0.orilla.ui.settings
 
 import android.content.Context
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -41,13 +43,18 @@ private fun preview(c: Context, place: Int, width: Int, height: Int): Preview {
     return Preview(Painter.paint(c, f, width, height, Scene.FRAMES, false).frames.map { it.asImageBitmap() }, f.description(c.resources))
 }
 
-/** Each place with its landscape, as in the widget. */
+/** Each place with its landscape, as in the widget. With [canEdit] they can be removed and dragged to another spot. */
 @Composable
-fun PlaceList(saved: Saved, width: Int, canRemove: Boolean, actions: SettingsActions) {
-    for ((i, place) in saved.places.withIndex()) key(place.id) {
-        Box(Modifier.fillMaxWidth().padding(top = if (i == 0) 12.dp else 8.dp)) {
+fun PlaceList(saved: Saved, width: Int, scroll: ScrollState, canEdit: Boolean, actions: SettingsActions) {
+    val pitch = 74 * LocalCell.current + with(LocalDensity.current) { 8.dp.roundToPx() }.toFloat()
+    val sorting = rememberSorting(scroll, pitch)
+    val places = sorting.sorted(saved.places)
+    Spacer(Modifier.height(4.dp))
+    for ((i, place) in places.withIndex()) key(place.id) {
+        Box(Modifier.sortable(sorting, place.id, i, pitch).fillMaxWidth().padding(top = 8.dp)) {
             PlacePreview(saved, place, width) { actions.onOpenPlace(place.id) }
-            if (canRemove) PixelButton(
+            if (canEdit) SortHandle(sorting, places, place, Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 10.dp), actions::onSortPlaces)
+            if (canEdit) PixelButton(
                 stringResource(R.string.remove), Modifier.align(Alignment.BottomStart).padding(start = 10.dp, bottom = 10.dp),
                 size = 17, minHeight = 48.dp, description = stringResource(R.string.remove_place, place.name),
             ) { actions.onRemovePlace(place) }

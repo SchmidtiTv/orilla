@@ -16,6 +16,11 @@ object Places {
     fun all(c: Context): MutableList<Int> = (p(c).getString("lista", null) ?: "0").split(",").mapTo(ArrayList()) { it.toInt() }
     private fun save(c: Context, l: List<Int>) { p(c).edit().putString("lista", l.joinToString(",")).commit() }
 
+    /** Puts them in that order, which is also that of the screens of the app. */
+    fun sort(c: Context, order: List<Int>) = synchronized(this) {
+        save(c, all(c).sortedBy { order.indexOf(it).let { i -> if (i < 0) order.size else i } })
+    }
+
     /** The last one viewed in the app. */
     fun viewed(c: Context): Int {
         val l = all(c)

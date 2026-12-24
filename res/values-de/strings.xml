@@ -201,6 +201,9 @@
   <string name="remove">Entfernen</string>
   <string name="remove_place">%1$s entfernen</string>
   <string name="removed">%1$s entfernt. Falls es dafür ein Widget gab, zeigt es jetzt einen anderen Ort.</string>
+  <string name="move_place">%1$s verschieben</string>
+  <string name="move_up">Nach oben</string>
+  <string name="move_down">Nach unten</string>
   <string name="search_hint">Stadt oder Ort suchen</string>
   <string name="search">Suchen</string>
   <string name="searching">Suche läuft…</string>

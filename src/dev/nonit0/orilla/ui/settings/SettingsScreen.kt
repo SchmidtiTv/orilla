@@ -1,5 +1,6 @@
 package dev.nonit0.orilla.ui.settings
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -30,13 +31,14 @@ fun SettingsScreen(state: SettingsState, actions: SettingsActions) {
     PixelTheme(state.saved.palette, cellFor(metrics.widthPixels, metrics.density)) {
         BoxWithConstraints(Modifier.fillMaxSize().background().windowInsetsPadding(WindowInsets.safeDrawing)) {
             val width = constraints.maxWidth - Math.round(32 * metrics.density)
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp, 24.dp, 16.dp, 24.dp)) { Sections(state, width, actions) }
+            val scroll = rememberScrollState()
+            Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(16.dp, 24.dp, 16.dp, 24.dp)) { Sections(state, width, scroll, actions) }
         }
     }
 }
 
 @Composable
-private fun Sections(state: SettingsState, width: Int, actions: SettingsActions) {
+private fun Sections(state: SettingsState, width: Int, scroll: ScrollState, actions: SettingsActions) {
     val saved = state.saved
     Title(
         when (state.purpose) {
@@ -48,7 +50,7 @@ private fun Sections(state: SettingsState, width: Int, actions: SettingsActions)
     )
     if (state.purpose == Purpose.ADD_PLACE) { PlaceFinder(state, actions); return }
 
-    PlaceList(saved, width, canRemove = saved.places.size > 1 && state.purpose == Purpose.SETTINGS, actions)
+    PlaceList(saved, width, scroll, canEdit = saved.places.size > 1 && state.purpose == Purpose.SETTINGS, actions)
     Title(
         if (saved.roomForMore) stringResource(R.string.add_another)
         else stringResource(R.string.places_full, "${Places.LIMIT}"),

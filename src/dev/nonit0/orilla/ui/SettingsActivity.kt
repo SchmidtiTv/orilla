@@ -120,6 +120,12 @@ class SettingsActivity : ComponentActivity(), SettingsActions {
         repaintWidgets()
     }
 
+    override fun onSortPlaces(order: List<Int>) {
+        if (order == state.saved.places.map { it.id }) return
+        Places.sort(this, order)
+        reload()
+    }
+
     override fun onSearch() {
         val q = state.query.text.toString().trim()
         if (q.length < 2) { state.notice = getString(R.string.search_short); return }

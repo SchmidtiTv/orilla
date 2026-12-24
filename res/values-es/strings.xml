@@ -201,6 +201,9 @@
   <string name="remove">Quitar</string>
   <string name="remove_place">Quitar %1$s</string>
   <string name="removed">He quitado %1$s. Si tenía widget, ahora enseña otro sitio.</string>
+  <string name="move_place">Mover %1$s</string>
+  <string name="move_up">Subir</string>
+  <string name="move_down">Bajar</string>
   <string name="search_hint">Busca una ciudad o un pueblo</string>
   <string name="search">Buscar</string>
   <string name="searching">Buscando…</string>

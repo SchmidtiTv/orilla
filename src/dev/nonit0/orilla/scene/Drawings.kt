@@ -71,6 +71,7 @@ object Drawings {
     fun play(v: Int): Sprite = Sprite(7, 9).rows(0, 0, false, *inTone(v, "1......", "111....", "11111..", "1111111", "1111111", "11111..", "111....", "1......"))
     fun pause(v: Int): Sprite = Sprite(7, 9).rect(0, 0, 2, 8, v).rect(5, 0, 2, 8, v)
     fun pin(v: Int): Sprite = Sprite(7, 9).rows(0, 0, false, *inTone(v, ".11111.", "1111111", "11...11", "11...11", "1111111", ".11111.", "..111..", "...1..."))
+    fun grip(v: Int): Sprite = Sprite(9, 7).rect(0, 0, 9, 1, v).rect(0, 3, 9, 1, v).rect(0, 6, 9, 1, v)
     fun drop(v: Int): Sprite = Sprite(5, 7).rows(0, 0, false, *inTone(v, "..1..", "..1..", ".111.", "11111", "11111", ".111."))
 
     private fun inTone(v: Int, vararg f: String): Array<String> = Array(f.size) { f[it].replace('1', '0' + v) }

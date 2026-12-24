@@ -217,6 +217,9 @@
   <string name="remove">Remove</string>
   <string name="remove_place">Remove %1$s</string>
   <string name="removed">Removed %1$s. If it had a widget, it now shows another place.</string>
+  <string name="move_place">Move %1$s</string>
+  <string name="move_up">Move up</string>
+  <string name="move_down">Move down</string>
   <string name="search_hint">Search for a city or town</string>
   <string name="search">Search</string>
   <string name="searching">Searching…</string>

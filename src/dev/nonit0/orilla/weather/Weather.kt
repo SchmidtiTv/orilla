@@ -9,6 +9,7 @@ import android.text.format.DateFormat
 import dev.nonit0.orilla.R
 import dev.nonit0.orilla.landscape.Landscape
 import dev.nonit0.orilla.scene.Scene
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
@@ -34,7 +35,13 @@ object Weather {
     const val HOUR = 60 * MINUTE
 
     /** Goes up when the download brings new fields, so old incomplete data is not used. */
-    private const val SCHEMA = 2
+    private const val SCHEMA = 3
+
+    /** The answers of Open-Meteo do not reach 100 KB. */
+    private const val MAX_BYTES = 2 shl 20
+
+    /** Longest name that can be given to a place. */
+    const val MAX_NAME = 40
 
     // Madrid is shown until a place is chosen
     private const val DEFAULT_NAME = "Madrid"
@@ -52,7 +59,22 @@ object Weather {
     private fun SharedPreferences.lat() = text("lat", DEFAULT_LAT)
     private fun SharedPreferences.lon() = text("lon", DEFAULT_LON)
 
-    fun placeName(c: Context, s: Int): String = prefs(c, s).text("lugar", DEFAULT_NAME)
+    /** The name given to it by hand or, if none, its own. */
+    fun placeName(c: Context, s: Int): String = prefs(c, s).text("apodo", originalName(c, s))
+    fun originalName(c: Context, s: Int): String = prefs(c, s).text("lugar", DEFAULT_NAME)
+
+    /** It is kept apart from the original one, which is needed to find out what the place is like. When empty, it goes back to that one. */
+    fun rename(c: Context, s: Int, name: String) {
+        var n = name.replace(Regex("\\p{Cntrl}"), " ").trim()
+        val e = prefs(c, s).edit()
+        if (n.isEmpty() || n == originalName(c, s)) e.remove("apodo")
+        else {
+            if (n.codePointCount(0, n.length) > MAX_NAME) n = n.substring(0, n.offsetByCodePoints(0, MAX_NAME)).trim()
+            e.putString("apodo", n)
+        }
+        e.commit()
+    }
+
     fun latitude(c: Context, s: Int): Double = prefs(c, s).lat().toDouble()
     fun longitude(c: Context, s: Int): Double = prefs(c, s).lon().toDouble()
 
@@ -60,7 +82,7 @@ object Weather {
         prefs(c, s).edit().putString("lugar", name)
             .putString("lat", twoDecimals(lat))
             .putString("lon", twoDecimals(lon))
-            .remove("datos").remove("paraje").remove("aire").remove("bajado").remove("elegida").commit()
+            .remove("apodo").remove("datos").remove("paraje").remove("aire").remove("bajado").remove("elegida").commit()
     }
 
     private fun twoDecimals(g: Double): String = "%.2f".format(Locale.ROOT, g)
@@ -70,14 +92,26 @@ object Weather {
         return twoDecimals(lat) == p.getString("lat", "") && twoDecimals(lon) == p.getString("lon", "")
     }
 
+    /** Open-Meteo never redirects, so a redirect counts as an error. */
     @Throws(IOException::class)
     fun fetch(url: String): String {
         val h = URL(url).openConnection() as HttpURLConnection
+        h.instanceFollowRedirects = false
         h.connectTimeout = 4000
         h.readTimeout = 4000
         try {
             if (h.responseCode != 200) throw IOException("http ${h.responseCode}")
-            return h.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }
+            val o = ByteArrayOutputStream()
+            h.inputStream.use { input ->
+                val b = ByteArray(8192)
+                while (true) {
+                    val n = input.read(b)
+                    if (n <= 0) break
+                    if (o.size() + n > MAX_BYTES) throw IOException("too big")
+                    o.write(b, 0, n)
+                }
+            }
+            return o.toString("UTF-8")
         } finally {
             h.disconnect()
         }
@@ -93,7 +127,7 @@ object Weather {
             val t = fetch(
                 "https://api.open-meteo.com/v1/forecast?" + where +
                     "&current=temperature_2m,weather_code&hourly=temperature_2m,weather_code,apparent_temperature,relative_humidity_2m," +
-                    "dew_point_2m,precipitation_probability,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,visibility,uv_index" +
+                    "dew_point_2m,precipitation_probability,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,visibility,uv_index" +
                     "&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max" +
                     "&timezone=auto&timeformat=unixtime&past_days=1&forecast_days=8"
             )

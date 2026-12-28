@@ -92,6 +92,8 @@ private fun Sections(home: Home, updating: Boolean, release: Release?, scroll: S
     if (home.onPlus) AddPlace(actions, side.padding(top = 8.dp))
     val o = home.forecast
     if (home.hasData && o != null) {
+        // It is about what comes from now on, so it only shows with today
+        if (home.day == home.today) AlertBoard(o, home.now, side.padding(top = 8.dp, bottom = 8.dp))
         Hours(o, home.day, home.today, home.hour, home.playing, { actions.onPickMinute(it * 60) }, side)
         AdviceBoard(o, home.day, home.hour, home.now, side.padding(top = 16.dp))
         Week(o, home.day, home.today, { actions.onPickDay(it); scope.launch { scroll.animateScrollTo(0) } }, side.padding(top = 28.dp))
@@ -107,6 +109,7 @@ private fun Sections(home: Home, updating: Boolean, release: Release?, scroll: S
         if (!home.onPlus) PixelButton(if (updating) stringResource(R.string.updating) else stringResource(R.string.update), each, onClick = actions::onUpdate)
         PixelButton(stringResource(R.string.places_and_settings), each, onClick = actions::onOpenSettings)
     }
+    if (home.hasData) PixelButton(stringResource(R.string.share), side.padding(top = 8.dp), onClick = actions::onShare)
     Box(side.padding(top = 8.dp).heightIn(min = 48.dp).clickable(null, null, role = Role.Button, onClick = actions::onOpenCredits), Alignment.CenterStart) {
         PixelText(stringResource(R.string.credits), 17, Tone.SOFT)
     }

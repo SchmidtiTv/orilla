@@ -37,13 +37,25 @@ Cars and people pass through the city, a goat grazes in the meadow and camels cr
 
 The place you add with “Use my location” goes with you: when you open the app after moving more than 6 km (about 4 miles), it switches to the new place and its landscape.
 
-You can save up to eight places. In the app, swipe the landscape to go from one to another; after the last one there is a “+” to add another. Each widget can show a different one. Swiping to another place in the app also changes the widget you opened it from, or the only one there is. Tap the name of the city to see them all together; there you can drag them by the handle on the right to change their order.
+You can save up to eight places. In the app, swipe the landscape to go from one to another; after the last one there is a “+” to add another. Each widget can show a different one. Swiping to another place in the app also changes the widget you opened it from, or the only one there is. Tap the name of the city to see them all together; there you can rename them (“Home”, “Work”) and drag them by the handle on the right to change their order.
+
+If a storm, snow, rain or strong wind is coming in the next twelve hours, or if the air is bad, the app says so above the hours of the day. “Share the weather” sends it as text to the app you choose.
 
 The app and the widget follow the phone's language: English, Spanish or German, and English for any other language. On phones set to Catalan, Galician, Basque or Asturian, they are in Spanish.
 
 ## Update
 
 When you open the app and there is a new version, a window appears with a button to update. You can leave it for later or skip that version. Android asks you to confirm the installation and, the first time, to let Orilla install apps. On Android 12 or later it can also install new versions by itself: turn it on in “Places and settings” with “Install them automatically”, and allow Orilla to install apps once. Play Protect may ask to scan a version the first time it sees it; if you decline, the app does not insist and leaves the button there. To find out whether there is a new version it asks GitHub, at most once an hour and only when you open it, or once a day if it installs them by itself; it does not send any of your data. If you have 1.5, you need to install 1.5.1 by hand.
+
+## Privacy
+
+Orilla has no server of its own, no accounts, no ads and no statistics. The places and the settings are only stored on the phone. This is what goes out to the internet, always over HTTPS:
+
+- To [Open-Meteo](https://open-meteo.com/en/terms): the coordinates of each place, rounded to two decimals (about 1 km), for the forecast and the air. The first time it also uses them for the height of the land around it and the rain of the last year, and sends the name of the place to find out how many people live there. When you search for a city, it sends what you type. The name you give to a place never leaves the phone.
+- To Android's map service (on most phones, Google's): your approximate location, only if you tap “Use my location” or if that place moves with you, to find out what the place is called.
+- To GitHub: the question of whether there is a new version, and its download.
+
+As with any connection, those services see the IP address of the phone.
 
 ## Build
 
@@ -54,4 +66,9 @@ When you open the app and there is a new version, a window appears with a button
 - `scene` and `landscape` do not depend on Android. `./gradlew landscapes` draws all the landscapes in `build/landscapes.png`; `skies` draws every sky and `sprites` the small drawings, all without an emulator. `./gradlew assets` redraws the icon and the previews in the widget picker.
 - To publish: raise `versionCode` and `versionName`, and create a `vX.Y` release with the file `orilla.apk`. The app reads the number from the tag.
 - `clave.jks` and `clave.pass` do not go in the repo. Without them the installed app cannot be updated, so keep them safe.
-- The font is Soft Type, under the OFL license (`LICENCIA-FUENTE.txt`).
+
+## License
+
+[MIT](LICENSE): you can use, change and share the code, also in another project, as long as you keep the notice with the name of Nonit0. The font is Soft Type and goes separately, under the OFL license (`LICENCIA-FUENTE.txt`).
+
+The alerts, renaming the places, sharing the weather and several checks when updating come from the ideas of [Javi-Quevedo](https://github.com/Javi-Quevedo) in [PR #1](https://github.com/Nonit0/orilla/pull/1) of the original project.

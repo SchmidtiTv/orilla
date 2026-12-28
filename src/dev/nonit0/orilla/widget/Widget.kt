@@ -76,6 +76,9 @@ open class Widget : AppWidgetProvider() {
             return ok.get()
         }
 
+        /** Whether that number is that of a widget of Orilla. */
+        fun exists(c: Context, id: Int): Boolean = AppWidgetManager.getInstance(c).getAppWidgetInfo(id)?.provider?.packageName == c.packageName
+
         private fun placed(c: Context): IntArray {
             val m = AppWidgetManager.getInstance(c)
             return SIZES.flatMap { m.getAppWidgetIds(ComponentName(c, it)).asList() }.toIntArray()

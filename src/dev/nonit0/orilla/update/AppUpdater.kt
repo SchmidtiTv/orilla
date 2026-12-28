@@ -1,5 +1,6 @@
 package dev.nonit0.orilla.update
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -17,6 +18,7 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.Locale
 
 /**
  * New versions: looks up the latest one published on GitHub and installs it. From Android 12 on, with the
@@ -32,6 +34,7 @@ class AppUpdater : BroadcastReceiver() {
             Widget.runAsync(this, c, true)
             return
         }
+        if (!i.hasExtra(PackageInstaller.EXTRA_STATUS)) return
         val status = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
         val manual = i.getBooleanExtra("manual", false)
         installing = false
@@ -43,8 +46,10 @@ class AppUpdater : BroadcastReceiver() {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                 @Suppress("DEPRECATION")
                 val confirm = i.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
-                if (manual && foreground > 0 && confirm != null) c.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                else {
+                if (manual && foreground > 0 && confirm != null) {
+                    try { c.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    catch (e: RuntimeException) { error = c.getString(R.string.install_no_installer) }
+                } else {
                     // Nobody there to confirm: it is left for the button in the app
                     try {
                         c.packageManager.packageInstaller.abandonSession(i.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1))
@@ -60,17 +65,21 @@ class AppUpdater : BroadcastReceiver() {
         listener?.run()
     }
 
+    /** What was downloaded is signed with another key. */
+    private class OtherSignature : IOException("different signature")
+
     companion object {
         private const val REPO = "https://github.com/Nonit0/orilla/releases"
-        private val TAG = Regex("/tag/v(\\d+(?:\\.\\d+)*)$")
+        private val TAG = Regex("https://github\\.com/Nonit0/orilla/releases/tag/v(\\d{1,6}(?:\\.\\d{1,6}){0,4})")
         private const val MAX_BYTES = 30 shl 20
+        private const val MAX_REDIRECTS = 5
 
         /** App screens in view: with any of them open nothing is installed by surprise. */
-        var foreground = 0
+        @Volatile var foreground = 0
         /** Set by whichever screen is in view; called on the main thread. */
-        var listener: Runnable? = null
-        var error = ""
-        private var installing = false
+        @Volatile var listener: Runnable? = null
+        @Volatile var error = ""
+        @Volatile private var installing = false
 
         /** Version that has already been answered "Not now" since the app was opened. */
         var postponed: String? = null
@@ -121,7 +130,7 @@ class AppUpdater : BroadcastReceiver() {
                 h.connectTimeout = 6000
                 h.readTimeout = 6000
                 try {
-                    val found = TAG.find(h.getHeaderField("Location") ?: "") ?: return false
+                    val found = TAG.matchEntire(h.getHeaderField("Location") ?: "") ?: return false
                     prefs(c).edit().putString("ultima", found.groupValues[1]).putLong("mirado", System.currentTimeMillis()).commit()
                     return true
                 } finally {
@@ -141,10 +150,9 @@ class AppUpdater : BroadcastReceiver() {
             var delivered = false
             try {
                 download("$REPO/download/v$v/orilla.apk", f)
-                val pm = c.packageManager
-                if (!isNewer(c, f)) throw IOException("the file is not a newer version")
+                verify(c, f)
 
-                val installer = pm.packageInstaller
+                val installer = c.packageManager.packageInstaller
                 for (s in installer.mySessions) {
                     try { installer.abandonSession(s.sessionId) } catch (e: SecurityException) { /* it was already closed */ }
                 }
@@ -178,27 +186,53 @@ class AppUpdater : BroadcastReceiver() {
             }
         }
 
+        /** What to say when [install] fails. */
+        fun reason(c: Context, e: IOException): String = c.getString(if (e is OtherSignature) R.string.release_not_signed else R.string.release_failed)
+
+        /** Android checks all of this again when installing; here it is to be able to say what is wrong. If the signature cannot be read, Android decides. */
         @Suppress("DEPRECATION")
-        private fun isNewer(c: Context, f: File): Boolean {
+        @SuppressLint("PackageManagerGetSignatures")
+        private fun verify(c: Context, f: File) {
             val pm = c.packageManager
-            val i = pm.getPackageArchiveInfo(f.path, 0) ?: return false
-            try {
-                return i.packageName == c.packageName && i.versionCode > pm.getPackageInfo(c.packageName, 0).versionCode
+            val i = pm.getPackageArchiveInfo(f.path, PackageManager.GET_SIGNATURES)
+            val mine = try {
+                pm.getPackageInfo(c.packageName, PackageManager.GET_SIGNATURES)
             } catch (e: PackageManager.NameNotFoundException) {
                 throw IOException(e)
             }
+            if (i == null || i.packageName != c.packageName || i.versionCode <= mine.versionCode) throw IOException("the file is not a newer version")
+            val signatures = i.signatures
+            if (!signatures.isNullOrEmpty() && !signatures.contentEquals(mine.signatures)) throw OtherSignature()
+        }
+
+        /** Only HTTPS and only from GitHub, also in each redirect. */
+        private fun isGitHub(u: URL): Boolean {
+            val h = u.host.lowercase(Locale.ROOT)
+            return u.protocol == "https" && (h == "github.com" || h.endsWith(".github.com") || h.endsWith(".githubusercontent.com"))
         }
 
         private fun download(url: String, f: File) {
-            val h = URL(url).openConnection() as HttpURLConnection
-            h.connectTimeout = 8000
-            h.readTimeout = 15000
-            try {
-                if (h.responseCode != 200) throw IOException("http ${h.responseCode}")
-                h.inputStream.use { input -> f.outputStream().use { copy(input, it) } }
-            } finally {
-                h.disconnect()
+            var u = URL(url)
+            for (i in 0..MAX_REDIRECTS) {
+                if (!isGitHub(u)) throw IOException("not from GitHub")
+                val h = u.openConnection() as HttpURLConnection
+                h.instanceFollowRedirects = false
+                h.connectTimeout = 8000
+                h.readTimeout = 15000
+                try {
+                    val code = h.responseCode
+                    val next = h.getHeaderField("Location")
+                    if (code in 300..399 && next != null) u = URL(u, next)
+                    else if (code != 200) throw IOException("http $code")
+                    else {
+                        h.inputStream.use { input -> f.outputStream().use { copy(input, it) } }
+                        return
+                    }
+                } finally {
+                    h.disconnect()
+                }
             }
+            throw IOException("too many redirects")
         }
 
         private fun copy(input: InputStream, o: OutputStream) {

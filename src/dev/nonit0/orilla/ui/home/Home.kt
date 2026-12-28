@@ -40,6 +40,8 @@ interface HomeActions : LandscapeView.Listener {
     fun onPickDay(day: Int)
     fun onUpdate()
     fun onOpenSettings()
+    /** Sends what is showing, as text, to another app. */
+    fun onShare()
     fun onOpenCredits()
     fun onInstall()
     /** "Not now", tapping outside the dialog or going back. */

@@ -96,6 +96,9 @@
   <string name="update">Update</string>
   <string name="updating">Updating…</string>
   <string name="places_and_settings">Places and settings</string>
+  <string name="share">Share the weather</string>
+  <string name="share_range">Low %1$s, high %2$s.</string>
+  <string name="share_range_rain">Low %1$s, high %2$s, rain %3$s.</string>
   <string name="credits">Data from Open-Meteo.com (CC BY 4.0) and CAMS</string>
 
   <!-- Hours and week -->
@@ -120,6 +123,11 @@
   <string name="go_out">Best time to go out: from\u00A0%1$s to\u00A0%2$s.</string>
   <string name="go_out_wet">No dry spell in sight; least bad, from\u00A0%1$s to\u00A0%2$s.</string>
   <string name="little_daylight">Not much daylight left today.</string>
+  <string name="alert_storm">Storm coming around\u00A0%1$s.</string>
+  <string name="alert_snow">Snow expected around\u00A0%1$s.</string>
+  <string name="alert_rain">Rain expected around\u00A0%1$s.</string>
+  <string name="alert_gusts">Gusts of %1$s around\u00A0%2$s.</string>
+  <string name="alert_air">Air quality is poor right now.</string>
 
   <!-- Sun and moon -->
   <string name="sun_and_moon">Sun and moon</string>
@@ -197,9 +205,11 @@
   <string name="not_now">Not now</string>
   <string name="skip_version">Skip this version</string>
   <string name="release_failed">Could not download it. Check your connection.</string>
+  <string name="release_not_signed">The file is not signed by Orilla. Not installing it.</string>
   <string name="install_no_space">Not enough space on the phone to install it.</string>
   <string name="install_cancelled">Installation cancelled.</string>
   <string name="install_refused">Android did not allow the installation.</string>
+  <string name="install_no_installer">Could not open the installer.</string>
   <string name="versions">New versions</string>
   <string name="version_current">You have %1$s.</string>
   <string name="version_new">You have %1$s and there is a new one, %2$s.</string>
@@ -221,6 +231,12 @@
   <string name="remove">Remove</string>
   <string name="remove_place">Remove %1$s</string>
   <string name="removed">Removed %1$s. If it had a widget, it now shows another place.</string>
+  <string name="rename">Rename</string>
+  <string name="rename_place">Rename %1$s</string>
+  <string name="rename_title">What do you call it?</string>
+  <string name="rename_help">Leave it empty to go back to the original name.</string>
+  <string name="save">Save</string>
+  <string name="cancel">Cancel</string>
   <string name="move_place">Move %1$s</string>
   <string name="move_up">Move up</string>
   <string name="move_down">Move down</string>

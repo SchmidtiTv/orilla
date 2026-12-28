@@ -117,7 +117,7 @@ class LandscapeView(c: Context, private val listener: Listener) : View(c) {
         for (side in sides) {
             val s = side.place
             val key = if (s == PLUS) "$s $w $h $t ${Scene.palette(light)}"
-                else "$s ${Weather.landscape(context, s)} $w $h $t ${System.currentTimeMillis() / (10 * Weather.MINUTE)}"
+                else "$s ${Weather.placeName(context, s)} ${Weather.landscape(context, s)} $w $h $t ${System.currentTimeMillis() / (10 * Weather.MINUTE)}"
             if (key == side.key) continue
             side.key = key
             side.sheet = null

@@ -13,7 +13,11 @@ object Places {
 
     private fun p(c: Context): SharedPreferences = c.getSharedPreferences("sitios", Context.MODE_PRIVATE)
 
-    fun all(c: Context): MutableList<Int> = (p(c).getString("lista", null) ?: "0").split(",").mapTo(ArrayList()) { it.toInt() }
+    fun all(c: Context): MutableList<Int> {
+        val saved = (p(c).getString("lista", null) ?: "0").split(",").mapNotNull { it.toIntOrNull() }.filter { it >= 0 }.distinct()
+        return saved.ifEmpty { listOf(0) }.toMutableList()
+    }
+
     private fun save(c: Context, l: List<Int>) { p(c).edit().putString("lista", l.joinToString(",")).commit() }
 
     /** Puts them in that order, which is also that of the screens of the app. */
@@ -59,14 +63,19 @@ object Places {
     fun here(c: Context): Int = all(c).firstOrNull { Weather.prefs(c, it).getBoolean("aqui", false) } ?: -1
     fun setHere(c: Context, s: Int) { for (i in all(c)) Weather.prefs(c, i).edit().putBoolean("aqui", i == s).commit() }
 
+    /** Less than 6 km away. The approximate location wanders a couple of kilometers without the phone moving. */
+    fun isNear(c: Context, s: Int, lat: Double, lon: Double): Boolean {
+        val m = FloatArray(1)
+        Location.distanceBetween(Weather.latitude(c, s), Weather.longitude(c, s), lat, lon, m)
+        return m[0] < 6000
+    }
+
     /** If the phone has gone far away, that place becomes wherever it is now. Not on the main thread. Returns whether it changed. */
     fun followDevice(c: Context): Boolean {
         val s = here(c)
         if (s < 0 || c.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) return false
         val x = DeviceLocation.locate(c) ?: return false
-        val m = FloatArray(1)
-        Location.distanceBetween(Weather.latitude(c, s), Weather.longitude(c, s), x.latitude, x.longitude, m)
-        if (m[0] < 6000) return false
+        if (isNear(c, s, x.latitude, x.longitude)) return false
         val n = DeviceLocation.name(c, x)
         synchronized(this) {
             if (here(c) != s) return false

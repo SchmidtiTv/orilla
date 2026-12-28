@@ -4,8 +4,47 @@ import android.content.res.Resources
 import dev.nonit0.orilla.R
 import dev.nonit0.orilla.scene.Drawings
 import dev.nonit0.orilla.scene.Scene
+import dev.nonit0.orilla.scene.Sprite
 import kotlin.math.abs
 import kotlin.math.max
+
+/** The worst that is coming in the next 12 hours, with its drawing. */
+class Alert(val text: String, val sprite: Sprite) {
+    companion object {
+        /** Null if there is nothing to warn about. The worst comes before the soonest; what is already happening can be seen in the landscape. */
+        fun next(r: Resources, o: Weather.Forecast, now: Long): Alert? {
+            val today = o.day(now)
+            if (today < 0) return null
+            val h = o.hour(now)
+            val current = o.slot(today, h)
+            val sky = Scene.skyOf(o.value("weather_code", current).toInt())
+            var gusts: Alert? = null
+            var snow: Alert? = null
+            var rain: Alert? = null
+            for (k in h + 1..h + 12) {
+                val d = today + k / 24
+                if (!o.isValid(d)) break
+                val i = o.slot(d, k % 24)
+                val code = o.value("weather_code", i).toInt()
+                val then = Scene.skyOf(code)
+                val night = o.night(o.instant(d, k % 24 * 60))
+                val time = Weather.clock(k % 24)
+                val gust = o.value("wind_gusts_10m", i)
+                if (then == Scene.STORM && sky != Scene.STORM) return Alert(r.getString(R.string.alert_storm, time), Drawings.weather(code, night))
+                if (gusts == null && gust >= 60 && !(o.value("wind_gusts_10m", current) >= 50))
+                    gusts = Alert(r.getString(R.string.alert_gusts, Weather.wind(r, gust), time), Drawings.compass(o.value("wind_direction_10m", i).toFloat() + 180))
+                if (snow == null && then == Scene.SNOW && sky != Scene.SNOW) snow = Alert(r.getString(R.string.alert_snow, time), Drawings.weather(code, night))
+                val wet = then == Scene.RAIN && !(o.value("precipitation_probability", i) < 30) || o.value("precipitation", i) >= .5
+                if (rain == null && wet && sky < Scene.RAIN) rain = Alert(r.getString(R.string.alert_rain, time), Drawings.weather(max(code, 61), night))
+            }
+            return gusts ?: snow ?: rain ?: air(r, o.air("european_aqi", now))
+        }
+
+        /** European index: from 60 on it is poor. */
+        private fun air(r: Resources, aqi: Double): Alert? =
+            if (aqi > 60) Alert(r.getString(R.string.alert_air), Drawings.steps(6, if (aqi <= 80) 4 else if (aqi <= 100) 5 else 6)) else null
+    }
+}
 
 /** What the cat says: what to wear at that hour and the best time of the day to go out. */
 class Advice {

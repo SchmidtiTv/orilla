@@ -41,7 +41,9 @@ import java.io.IOException
 import kotlin.concurrent.thread
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
 
 /** Does what is asked for in [SettingsScreen]. */
@@ -49,6 +51,8 @@ class SettingsActivity : ComponentActivity(), SettingsActions {
     /** Widget being configured, or 0. */
     private var widgetId = 0
     private lateinit var state: SettingsState
+    /** While it is finding out where the phone is. */
+    private var locating: Job? = null
     private val permission = registerForActivityResult(RequestPermission()) { granted ->
         if (granted) onLocate()
         else state.notice = getString(R.string.locate_denied)
@@ -58,6 +62,8 @@ class SettingsActivity : ComponentActivity(), SettingsActions {
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
         super.onCreate(savedInstanceState)
         widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0)
+        // Anyone can open this screen: only the number of an existing widget of Orilla will do
+        if (widgetId != 0 && !Widget.exists(this, widgetId)) widgetId = 0
         if (widgetId != 0) setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId))
         val purpose = when {
             widgetId != 0 -> Purpose.CONFIGURE_WIDGET
@@ -70,7 +76,12 @@ class SettingsActivity : ComponentActivity(), SettingsActions {
     }
 
     override fun onStart() { super.onStart(); AppUpdater.foreground++ }
-    override fun onStop() { super.onStop(); AppUpdater.foreground-- }
+    override fun onStop() {
+        super.onStop()
+        AppUpdater.foreground--
+        // The location is only used with the screen in view
+        if (locating?.isActive == true) { locating?.cancel(); state.notice = "" }
+    }
 
     override fun onResume() {
         super.onResume()
@@ -83,7 +94,7 @@ class SettingsActivity : ComponentActivity(), SettingsActions {
 
     // ---------- what is saved ----------
     private fun readSaved(): Saved {
-        val places = Places.all(this).map { Place(it, Weather.placeName(this, it)) }
+        val places = Places.all(this).map { Place(it, Weather.placeName(this, it), Weather.originalName(this, it)) }
         val viewed = Places.viewed(this)
         return Saved(
             places, places.first { it.id == viewed },
@@ -120,6 +131,12 @@ class SettingsActivity : ComponentActivity(), SettingsActions {
         repaintWidgets()
     }
 
+    override fun onRenamePlace(place: Place, name: String) {
+        Weather.rename(this, place.id, name)
+        reload()
+        repaintWidgets()
+    }
+
     override fun onSortPlaces(order: List<Int>) {
         if (order == state.saved.places.map { it.id }) return
         Places.sort(this, order)
@@ -146,7 +163,9 @@ class SettingsActivity : ComponentActivity(), SettingsActions {
     override fun onChoose(found: FoundPlace) = add(found.name, found.lat, found.lon, here = false)
 
     private fun add(name: String, lat: Double, lon: Double, here: Boolean) {
-        val place = Places.add(this, name, lat, lon)
+        // Near the one that already follows the phone, that one is used instead of adding another
+        val following = if (here) Places.here(this) else -1
+        val place = if (following >= 0 && Places.isNear(this, following, lat, lon)) following else Places.add(this, name, lat, lon)
         if (here) Places.setHere(this, place)
         state.results = emptyList()
         state.query.clearText()
@@ -169,8 +188,9 @@ class SettingsActivity : ComponentActivity(), SettingsActions {
             if (!DeviceLocation.isOn(c)) { state.notice = getString(R.string.locate_off); return }
             state.notice = getString(R.string.locating)
         }
-        lifecycleScope.launch {
-            val found = withContext(Dispatchers.IO) { DeviceLocation.locate(c, RECENT, 15)?.let { it to DeviceLocation.name(c, it) } }
+        locating?.cancel()
+        locating = lifecycleScope.launch {
+            val found = runInterruptible(Dispatchers.IO) { DeviceLocation.locate(c, RECENT, 15)?.let { it to DeviceLocation.name(c, it) } }
             if (found == null) state.notice = getString(R.string.locate_failed)
             else add(found.second, found.first.latitude, found.first.longitude, here = true)
         }
@@ -225,7 +245,7 @@ class SettingsActivity : ComponentActivity(), SettingsActions {
             val note = if (available) {
                 // If it goes well, Android takes it from here
                 try { withContext(Dispatchers.IO) { AppUpdater.install(c, true) }; return@launch }
-                catch (e: IOException) { getString(R.string.release_failed) }
+                catch (e: IOException) { AppUpdater.reason(c, e) }
             } else if (!withContext(Dispatchers.IO) { AppUpdater.check(c) }) getString(R.string.check_failed)
             else if (AppUpdater.available(c) == null) getString(R.string.check_latest)
             else ""

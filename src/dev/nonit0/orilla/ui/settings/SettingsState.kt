@@ -10,7 +10,8 @@ import dev.nonit0.orilla.places.FoundPlace
 /** What the screen was opened for. */
 enum class Purpose { SETTINGS, ADD_PLACE, CONFIGURE_WIDGET }
 
-class Place(val id: Int, val name: String)
+/** [original]: what it is called when it has not been renamed. */
+class Place(val id: Int, val name: String, val original: String)
 
 /** What is saved on the phone. A new one is made after every change, which repaints the previews. */
 class Saved(
@@ -54,6 +55,8 @@ class SettingsState(val purpose: Purpose, saved: Saved, versions: Versions) {
 interface SettingsActions {
     fun onOpenPlace(place: Int)
     fun onRemovePlace(place: Place)
+    /** With an empty [name] it goes back to the original one. */
+    fun onRenamePlace(place: Place, name: String)
     /** [order]: the numbers of all the places. */
     fun onSortPlaces(order: List<Int>)
     fun onSearch()

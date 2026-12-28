@@ -81,6 +81,9 @@
   <string name="update">Aktualisieren</string>
   <string name="updating">Wird aktualisiert…</string>
   <string name="places_and_settings">Orte und Einstellungen</string>
+  <string name="share">Wetter teilen</string>
+  <string name="share_range">Tiefstwert %1$s, Höchstwert %2$s.</string>
+  <string name="share_range_rain">Tiefstwert %1$s, Höchstwert %2$s, Regen %3$s.</string>
   <string name="credits">Daten von Open-Meteo.com (CC BY 4.0) und CAMS</string>
 
   <!-- Hours and week -->
@@ -105,6 +108,11 @@
   <string name="go_out">Am besten raus: von\u00A0%1$s bis\u00A0%2$s.</string>
   <string name="go_out_wet">Keine trockene Phase in Sicht; am ehesten von\u00A0%1$s bis\u00A0%2$s.</string>
   <string name="little_daylight">Heute bleibt nicht mehr viel Tageslicht.</string>
+  <string name="alert_storm">Gegen\u00A0%1$s zieht ein Gewitter auf.</string>
+  <string name="alert_snow">Gegen\u00A0%1$s soll es schneien.</string>
+  <string name="alert_rain">Gegen\u00A0%1$s soll es regnen.</string>
+  <string name="alert_gusts">Böen von %1$s gegen\u00A0%2$s.</string>
+  <string name="alert_air">Die Luft ist gerade schlecht.</string>
 
   <!-- Sun and moon -->
   <string name="sun_and_moon">Sonne und Mond</string>
@@ -179,9 +187,11 @@
   <string name="not_now">Nicht jetzt</string>
   <string name="skip_version">Diese Version überspringen</string>
   <string name="release_failed">Der Download hat nicht geklappt. Prüfe deine Verbindung.</string>
+  <string name="release_not_signed">Die Datei ist nicht von Orilla signiert. Sie wird nicht installiert.</string>
   <string name="install_no_space">Auf dem Handy ist nicht genug Platz für die Installation.</string>
   <string name="install_cancelled">Installation abgebrochen.</string>
   <string name="install_refused">Android hat die Installation nicht zugelassen.</string>
+  <string name="install_no_installer">Das Installationsprogramm ließ sich nicht öffnen.</string>
   <string name="versions">Neue Versionen</string>
   <string name="version_current">Du hast %1$s.</string>
   <string name="version_new">Du hast %1$s und es gibt eine neue: %2$s.</string>
@@ -203,6 +213,12 @@
   <string name="remove">Entfernen</string>
   <string name="remove_place">%1$s entfernen</string>
   <string name="removed">%1$s entfernt. Falls es dafür ein Widget gab, zeigt es jetzt einen anderen Ort.</string>
+  <string name="rename">Umbenennen</string>
+  <string name="rename_place">%1$s umbenennen</string>
+  <string name="rename_title">Wie nennst du den Ort?</string>
+  <string name="rename_help">Lass das Feld leer, um zum ursprünglichen Namen zurückzukehren.</string>
+  <string name="save">Speichern</string>
+  <string name="cancel">Abbrechen</string>
   <string name="move_place">%1$s verschieben</string>
   <string name="move_up">Nach oben</string>
   <string name="move_down">Nach unten</string>

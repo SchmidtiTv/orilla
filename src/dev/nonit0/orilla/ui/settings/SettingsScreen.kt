@@ -50,7 +50,7 @@ private fun Sections(state: SettingsState, width: Int, scroll: ScrollState, acti
     )
     if (state.purpose == Purpose.ADD_PLACE) { PlaceFinder(state, actions); return }
 
-    PlaceList(saved, width, scroll, canEdit = saved.places.size > 1 && state.purpose == Purpose.SETTINGS, actions)
+    PlaceList(saved, width, scroll, canEdit = state.purpose == Purpose.SETTINGS, actions)
     Title(
         if (saved.roomForMore) stringResource(R.string.add_another)
         else stringResource(R.string.places_full, "${Places.LIMIT}"),

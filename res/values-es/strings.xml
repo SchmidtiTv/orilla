@@ -81,6 +81,9 @@
   <string name="update">Actualizar</string>
   <string name="updating">Actualizando…</string>
   <string name="places_and_settings">Sitios y ajustes</string>
+  <string name="share">Compartir el tiempo</string>
+  <string name="share_range">Mínima %1$s, máxima %2$s.</string>
+  <string name="share_range_rain">Mínima %1$s, máxima %2$s, lluvia %3$s.</string>
   <string name="credits">Datos de Open-Meteo.com (CC BY 4.0) y CAMS</string>
 
   <!-- Hours and week -->
@@ -105,6 +108,11 @@
   <string name="go_out">Para salir, mejor de\u00A0%1$s a\u00A0%2$s.</string>
   <string name="go_out_wet">No se ve un rato seco; lo menos malo, de\u00A0%1$s a\u00A0%2$s.</string>
   <string name="little_daylight">Por hoy ya queda poca luz.</string>
+  <string name="alert_storm">Viene tormenta sobre las\u00A0%1$s.</string>
+  <string name="alert_snow">Va a nevar sobre las\u00A0%1$s.</string>
+  <string name="alert_rain">Va a llover sobre las\u00A0%1$s.</string>
+  <string name="alert_gusts">Rachas de %1$s sobre las\u00A0%2$s.</string>
+  <string name="alert_air">Ahora mismo el aire es malo.</string>
 
   <!-- Sun and moon -->
   <string name="sun_and_moon">Sol y luna</string>
@@ -179,9 +187,11 @@
   <string name="not_now">Ahora no</string>
   <string name="skip_version">No avisar más de esta</string>
   <string name="release_failed">No he podido bajarla. Mira la conexión.</string>
+  <string name="release_not_signed">El archivo no lleva la firma de Orilla. No lo instalo.</string>
   <string name="install_no_space">No hay sitio en el móvil para instalarla.</string>
   <string name="install_cancelled">Instalación cancelada.</string>
   <string name="install_refused">Android no ha dejado instalarla.</string>
+  <string name="install_no_installer">No se ha podido abrir el instalador.</string>
   <string name="versions">Versiones nuevas</string>
   <string name="version_current">Tienes la %1$s.</string>
   <string name="version_new">Tienes la %1$s y ya está la %2$s.</string>
@@ -203,6 +213,12 @@
   <string name="remove">Quitar</string>
   <string name="remove_place">Quitar %1$s</string>
   <string name="removed">He quitado %1$s. Si tenía widget, ahora enseña otro sitio.</string>
+  <string name="rename">Renombrar</string>
+  <string name="rename_place">Renombrar %1$s</string>
+  <string name="rename_title">¿Cómo lo llamas?</string>
+  <string name="rename_help">Déjalo vacío para volver al nombre de siempre.</string>
+  <string name="save">Guardar</string>
+  <string name="cancel">Cancelar</string>
   <string name="move_place">Mover %1$s</string>
   <string name="move_up">Subir</string>
   <string name="move_down">Bajar</string>

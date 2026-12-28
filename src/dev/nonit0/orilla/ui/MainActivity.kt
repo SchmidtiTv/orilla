@@ -26,6 +26,7 @@ import dev.nonit0.orilla.ui.home.HomeScreen
 import dev.nonit0.orilla.ui.home.LandscapeView
 import dev.nonit0.orilla.ui.home.PLAYBACK
 import dev.nonit0.orilla.ui.home.Release
+import dev.nonit0.orilla.ui.home.shareText
 import dev.nonit0.orilla.update.AppUpdater
 import dev.nonit0.orilla.weather.Weather
 import dev.nonit0.orilla.widget.Widget
@@ -259,6 +260,14 @@ class MainActivity : ComponentActivity(), HomeActions {
     override fun onAdd() = openSettings(true)
     override fun onOpenSettings() = openSettings(false)
 
+    override fun onShare() {
+        val shown = home ?: return
+        val o = shown.forecast ?: return
+        if (!shown.hasData) return
+        val text = shareText(resources, shown, o, Weather.isFahrenheit(this))
+        startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
+    }
+
     private fun openSettings(search: Boolean) {
         returning = true
         settings.launch(Intent(this, SettingsActivity::class.java).putExtra("search", search))
@@ -275,7 +284,7 @@ class MainActivity : ComponentActivity(), HomeActions {
             try {
                 withContext(Dispatchers.IO) { AppUpdater.install(applicationContext, true) }
             } catch (e: IOException) {
-                AppUpdater.error = getString(R.string.release_failed)
+                AppUpdater.error = AppUpdater.reason(applicationContext, e)
                 refreshRelease()
             }
         }

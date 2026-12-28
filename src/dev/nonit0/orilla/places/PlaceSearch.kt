@@ -2,6 +2,7 @@ package dev.nonit0.orilla.places
 
 import android.net.Uri
 import dev.nonit0.orilla.weather.Weather
+import kotlin.math.abs
 import org.json.JSONObject
 
 /** A city or town with the name that was searched for. */
@@ -14,9 +15,13 @@ object PlaceSearch {
     fun find(name: String, language: String): List<FoundPlace> {
         val url = "https://geocoding-api.open-meteo.com/v1/search?count=6&language=$language&name=${Uri.encode(name)}"
         val found = JSONObject(Weather.fetch(url)).optJSONArray("results") ?: return emptyList()
-        return List(found.length()) {
-            val o = found.getJSONObject(it)
-            FoundPlace(o.optString("name"), o.optString("admin1"), o.optString("country"), o.optDouble("latitude"), o.optDouble("longitude"))
+        return (0 until found.length()).mapNotNull {
+            val o = found.optJSONObject(it) ?: return@mapNotNull null
+            val lat = o.optDouble("latitude")
+            val lon = o.optDouble("longitude")
+            // Written this way it also leaves out NaN
+            if (!(abs(lat) <= 90 && abs(lon) <= 180)) return@mapNotNull null
+            FoundPlace(o.optString("name"), o.optString("admin1"), o.optString("country"), lat, lon)
         }
     }
 }

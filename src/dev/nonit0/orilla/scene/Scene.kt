@@ -425,35 +425,50 @@ class Scene constructor(
         rect(0, horizon, w, 1, .2f)
     }
 
+    /** House seen from a corner: the gable with the door in front, and the long side with the roof going back to the right. */
     fun house(n: Int) {
         val x = round(w * .655f)
         val y = horizon - 1
-        val wall = if (night) 1.5f else if (overcast) 3.7f else if (state.dayPart == SUNSET) 4.4f else 5f
-        val side = if (night) 1.1f else wall - .9f
-        val roof = if (night) .2f else .55f
-        // side wing
-        rect(x + 9, y - 9, 20, 9, side)
-        // roof
-        for (j in 0 until 7) rect(x + 5 + (6 - j) / 2, y - 16 + j, 26 - (6 - j) / 2, 1, roof)
-        // gable
-        for (j in 0 until 7) rect(x + 5 - j * 5 / 6, y - 16 + j, 1 + j * 10 / 6, 1, wall)
+        val wall = if (night) 2f else if (overcast || state.dayPart == SUNSET) 4f else 5f
+        val side = if (night) 1f else wall - .9f
+        val roof = if (night) .2f else .85f
+        val dark = if (night) 0f else .2f
+        // long side, in the shadow of the eaves at the top
+        rect(x + 11, y - 9, 18, 9, side)
+        rect(x + 11, y - 9, 18, 1, if (night) .4f else side - 1.2f)
+        // gable, with the peak at x + 5
         rect(x, y - 9, 11, 9, wall)
-        for (j in 0 until 8) { put(x + 5 - j * 5 / 6 - 1, y - 16 + j, roof); put(x + 5 - j * 5 / 6, y - 17 + j, roof) }
+        for (j in 0 until 6) rect(x + 5 - j, y - 15 + j, 1 + 2 * j, 1, wall)
+        // The roof has the slope of the gable at both ends
+        rect(x + 5, y - 16, 19, 1, dark)
+        for (j in 0 until 6) {
+            rect(x + 6 + j, y - 15 + j, 19, 1, roof)
+            put(x + 4 - j, y - 15 + j, dark); put(x + 6 + j, y - 15 + j, dark)
+        }
+        val own = material
+        val snowy = state.sky == SNOW
+        val white = if (night) 3f else 5f
+        // The snow stays below the ridge, which separates it from a white hill
+        if (snowy) { material = ROCK; for (j in 0 until 3) rect(x + 7 + j, y - 15 + j, 18, 1, white); material = own }
         // chimney and smoke
-        rect(x + 22, y - 20, 3, 5, roof)
-        if (!overcast || state.sky == SNOW) for (i in 0 until 7) {
-            val hx = x + 23 + round(sin((i + n) * 1.57f) * 1.2f + i * .5f)
+        rect(x + 18, y - 19, 3, 5, roof)
+        material = if (snowy) ROCK else own
+        rect(x + 18, y - 20, 3, 1, if (snowy) white else dark)
+        material = ROCK
+        if (!overcast || snowy) for (i in 0 until 7) {
+            val hx = x + 19 + round(sin((i + n) * 1.57f) * 1.2f + i * .5f)
             if ((i + n) % 4 != 0) put(hx, y - 22 - i * 2, if (night) 2.2f else 4.4f)
         }
-        if (state.sky == SNOW) rect(x + 6, y - 17, 22, 2, 5f)
-        // windows: lit at night, at dusk and in bad weather
+        material = own
+        // door and windows: lit at night, at dusk and in bad weather
+        rect(x + 4, y - 6, 3, 6, dark)
         val lit = night || overcast || state.dayPart == SUNSET
-        val window = if (lit) 5f else .6f
-        for (v in intArrayOf(x + 4, x + 14, x + 22)) {
-            if (lit && !night) rect(v - 1, y - 7, 5, 5, .7f)
+        val window = if (lit) 5f else dark
+        for (v in intArrayOf(x + 14, x + 22)) {
+            if (lit && !night) rect(v - 1, y - 7, 5, 5, 1f)
             rect(v, y - 6, 3, 3, window)
         }
-        put(x + 5, y - 11, window)
+        rect(x + 5, y - 11, 1, 2, window)
         if (state.landscape != Landscape.LAKE) return
         // jetty
         rect(x - 10, y + 1, 50, 1, .1f)

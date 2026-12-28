@@ -4,7 +4,7 @@ import java.awt.image.BufferedImage
 import java.io.File
 import javax.imageio.ImageIO
 
-/** Sheet with the landscapes (rows) under several skies (columns) and in the three sizes. */
+/** Sheet with the landscapes (rows) under several skies (columns) and in the three sizes, plus the 2×2 of phones with a low grid. */
 object Landscapes {
     /** Sky, part of the day, hour, progress and degrees. */
     private class Look(val sky: Int, val dayPart: Int, val hour: Int, val progress: Float, val degrees: Int)
@@ -17,7 +17,7 @@ object Landscapes {
     @JvmStatic
     fun main(a: Array<String>) {
         val s = 2
-        val sizes = List(5) { 195 to 205 } + listOf(184 to 90, 115 to 125)
+        val sizes = List(5) { 195 to 205 } + listOf(184 to 90, 115 to 125, 97 to 97, 89 to 89, 80 to 72)
         val row = 205 * s + 8
         val o = BufferedImage(sizes.sumOf { it.first * s + 8 }, row * Landscape.COUNT, BufferedImage.TYPE_INT_RGB)
         for (f in 0 until Landscape.COUNT) {

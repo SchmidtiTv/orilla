@@ -55,9 +55,11 @@ class Scene constructor(
 
     val hasBars = h >= 125 && w >= 160
     /** Narrow widget: no bars, and the name goes at the bottom, on the shore, instead of next to the temperature. */
-    val narrow = w < 160 && h >= 100
+    val narrow = w < 160 && h >= 70
+    /** Narrow and also short, like the 2×2 of some phones: a smaller clock and no line about the sky, to leave room for the landscape. */
+    val short = narrow && top == 0 && h < 110
     val margin = max(8, round(w * .07f))
-    val ground = if (hasBars) h - 50 else if (narrow) h - (if (top == 0) 50 else 34) else h - 7
+    val ground = if (hasBars) h - 50 else if (narrow) h - (if (top == 0 && !short) 50 else 34) else h - 7
     val horizon = round(ground * (if (hasBars) .67f else .74f))
     val night = state.dayPart == NIGHT
     val overcast = state.sky >= OVERCAST
@@ -579,7 +581,11 @@ class Scene constructor(
     }
 
     // ---------- temperature ----------
-    fun digitHeight(): Int = round(min(min(40f, w * .33f), ground * .27f))
+    fun digitHeight(): Int {
+        var a = ground * .27f
+        if (narrow && top == 0) a = max(a, min(20f, ground * .45f))     // with little sky, so that they can still be read
+        return round(min(min(40f, w * .33f), a))
+    }
 
     /** Left edge of the digits, so the text does not run into them. */
     fun digitsLeft(): Int = if (state.hasData) w - margin - digitsWidth() else w - margin
@@ -628,7 +634,7 @@ class Scene constructor(
             val iy = round(y0 + (y1 - y0) * i / steps) - g / 2
             for (b in 0 until g) for (a in 0 until g) {
                 val corner = g > 3 && (a == 0 || a == g - 1) && (b == 0 || b == g - 1)
-                if (!corner) put(ix + a, iy + b, v)
+                if (!corner) { put(ix + a, iy + b, v); clearFixed(ix + a, iy + b) }     // the temperature goes over cars and animals
             }
         }
     }

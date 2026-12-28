@@ -44,6 +44,7 @@ object Painter {
 
     /** Text size of the clock, in pixels of the drawing. */
     private const val CLOCK_SIZE = 20
+    private const val SHORT_CLOCK_SIZE = 16
 
     fun paint(c: Context, f: Weather.Snapshot, widthPx: Int, heightPx: Int, frames: Int, playing: Boolean): Sheet {
         var width = max(200, widthPx)
@@ -79,8 +80,8 @@ object Painter {
             frames = sheets,
             hasBars = scene.hasBars,
             barsArea = 47f / scene.h,
-            clockSize = CLOCK_SIZE / scene.h.toFloat(),
-            clockBaseline = (if (scene.narrow) scene.h - 34 else scene.margin + 13) / scene.h.toFloat(),
+            clockSize = (if (scene.short) SHORT_CLOCK_SIZE else CLOCK_SIZE) / scene.h.toFloat(),
+            clockBaseline = (if (scene.short) scene.h - 20 else if (scene.narrow) scene.h - 34 else scene.margin + 13) / scene.h.toFloat(),
             clockMargin = scene.margin / scene.w.toFloat(),
             clockColor = Scene.OPAQUE or scene.pal[5],
             clockShadow = Scene.OPAQUE or scene.pal[0],
@@ -126,7 +127,8 @@ object Painter {
         val m = (scene.margin * s).toFloat()
         if (scene.narrow && scene.top == 0) {
             val whole = ((scene.w - 2 * scene.margin) * s).toFloat()
-            cv.drawText(fit(f.placeName, p, whole), m, (h - 20 * s).toFloat(), p)
+            cv.drawText(fit(f.placeName, p, whole), m, (h - (if (scene.short) 7 else 20) * s).toFloat(), p)
+            if (scene.short) return
             p.textSize = 10.5f * s
             cv.drawText(fit(f.text, p, whole), m, (h - 8 * s).toFloat(), p)
             return

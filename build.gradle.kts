@@ -42,6 +42,7 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.compose.remote)
 }
 
 /** Catalan, Galician, Basque and Asturian speakers are better served by Spanish than by English. */

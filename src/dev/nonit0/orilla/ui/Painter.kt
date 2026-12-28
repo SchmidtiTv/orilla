@@ -39,6 +39,7 @@ object Painter {
         val clockBaseline: Float,
         val clockMargin: Float,
         val clockColor: Int,
+        val clockShadow: Int,
     )
 
     /** Text size of the clock, in pixels of the drawing. */
@@ -82,6 +83,7 @@ object Painter {
             clockBaseline = (if (scene.narrow) scene.h - 34 else scene.margin + 13) / scene.h.toFloat(),
             clockMargin = scene.margin / scene.w.toFloat(),
             clockColor = Scene.OPAQUE or scene.pal[5],
+            clockShadow = Scene.OPAQUE or scene.pal[0],
         )
     }
 

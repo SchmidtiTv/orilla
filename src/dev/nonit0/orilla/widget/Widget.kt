@@ -22,6 +22,7 @@ import java.lang.Math.round
 import java.util.TreeSet
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
+import kotlin.math.max
 
 /** The 4x4 widget; the other two sizes only differ in how they are listed in the widget picker. */
 open class Widget : AppWidgetProvider() {
@@ -125,15 +126,7 @@ open class Widget : AppWidgetProvider() {
                         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
                     ),
                 )
-                v.setViewVisibility(R.id.clock, if (f.state.skeleton) View.GONE else View.VISIBLE)
-                v.setTextViewTextSize(R.id.clock, TypedValue.COMPLEX_UNIT_PX, height * d * h.clockSize)
-                v.setTextColor(R.id.clock, h.clockColor)
-                // With nothing chosen the clock follows the phone; otherwise both formats are the chosen one
-                val chosen = Weather.isClockChosen(c)
-                val in24 = Weather.is24Hour(c)
-                v.setCharSequence(R.id.clock, "setFormat24Hour", if (chosen && !in24) "h:mm" else "H:mm")
-                v.setCharSequence(R.id.clock, "setFormat12Hour", if (chosen && in24) "H:mm" else "h:mm")
-                v.setViewPadding(R.id.clock_box, round(width * d * h.clockMargin), round(height * d * (h.clockBaseline - h.clockSize * .93f)), 0, 0)
+                placeClock(c, v, h, width * d, height * d, f.state.skeleton)
                 val bars = h.hasBars && f.state.temps != null
                 v.setViewVisibility(R.id.hours, if (bars) View.VISIBLE else View.INVISIBLE)
                 v.setViewVisibility(R.id.play, if (bars) View.VISIBLE else View.GONE)
@@ -148,6 +141,29 @@ open class Widget : AppWidgetProvider() {
                 }
                 m.updateAppWidget(id, v)
             }
+        }
+
+        /** [width] and [height] are those of the widget on the screen. */
+        private fun placeClock(c: Context, v: RemoteViews, h: Painter.Sheet, width: Float, height: Float, hidden: Boolean) {
+            val in24 = Weather.is24Hour(c)
+            val left = round(width * h.clockMargin)
+            val size = height * h.clockSize
+            if (PixelClock.works) {
+                v.removeAllViews(R.id.clock_box)
+                if (hidden) return
+                val pixel = max(1, round(size * .07f))
+                v.addView(R.id.clock_box, PixelClock.views(c, pixel, h.clockColor, h.clockShadow, in24))
+                v.setViewPadding(R.id.clock_box, left, max(0, round(height * h.clockBaseline) - pixel * PixelClock.ASCENT), 0, 0)
+                return
+            }
+            v.setViewVisibility(R.id.clock, if (hidden) View.GONE else View.VISIBLE)
+            v.setTextViewTextSize(R.id.clock, TypedValue.COMPLEX_UNIT_PX, size)
+            v.setTextColor(R.id.clock, h.clockColor)
+            // With nothing chosen the clock follows the phone; otherwise both formats are the chosen one
+            val chosen = Weather.isClockChosen(c)
+            v.setCharSequence(R.id.clock, "setFormat24Hour", if (chosen && !in24) "h:mm" else "H:mm")
+            v.setCharSequence(R.id.clock, "setFormat12Hour", if (chosen && in24) "H:mm" else "h:mm")
+            v.setViewPadding(R.id.clock_box, left, round(height * (h.clockBaseline - h.clockSize * .93f)), 0, 0)
         }
 
         fun tapIntent(c: Context, s: Int, hour: Int): PendingIntent =

@@ -25,8 +25,8 @@ import java.net.URL
 class AppUpdater : BroadcastReceiver() {
     /** Result of the installation, or notice that this already is the new version. */
     override fun onReceive(c: Context, i: Intent) {
-        // When the phone's language changes, the widgets are repainted in the new one
-        if (i.action == Intent.ACTION_LOCALE_CHANGED) { Widget.runAsync(this, c, false); return }
+        // When the phone's language, its time or its 12 or 24 hour format changes, the widgets are repainted with the new one
+        if (i.action == Intent.ACTION_LOCALE_CHANGED || i.action == Intent.ACTION_TIME_CHANGED) { Widget.runAsync(this, c, false); return }
         if (i.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
             UpdateJob.scheduleVersionCheck(c)
             Widget.runAsync(this, c, true)

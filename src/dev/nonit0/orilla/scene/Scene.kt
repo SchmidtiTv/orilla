@@ -128,7 +128,8 @@ class Scene constructor(
 
     // ---------- painting ----------
     /** Returns the w*h ARGB pixels of frame [n]. */
-    fun paint(n: Int): IntArray {
+    fun paint(frame: Int, frames: Int = FRAMES): IntArray {
+        val n = if (frames > FRAMES) frame * FRAMES / frames else frame
         tones.fill(0f)
         materials.fill(SKY.toByte())
         fixed.fill(0)
@@ -144,7 +145,7 @@ class Scene constructor(
         material = SKY
         if (state.sky == FOG) mist()
         if (!live) {
-            if (state.sky == RAIN || state.sky == STORM) rain(n)
+            if (state.sky == RAIN || state.sky == STORM) rain(frame, frames)
             if (state.sky == SNOW) snow(n)
             if (state.hasData) digits()
         }
@@ -546,10 +547,11 @@ class Scene constructor(
         }
     }
 
-    private fun rain(n: Int) {
+    private fun rain(frame: Int, frames: Int) {
+        val phase = frame.toFloat() / frames
         for (i in 0 until w * ground / 260) {
             val long = 4 + (hash(i, 101) * 5).toInt()
-            val y0 = hash(i, 102) * ground + n * ground / 4f
+            val y0 = hash(i, 102) * ground + phase * ground
             val y = round(y0) % ground
             val x = round(hash(i, 103) * (w + 40)) - round(y * .3f)
             for (j in 0 until min(long, ground - 4 - y)) put(x - j / 3, y + j, if (i % 3 == 0) 5f else 4f)
@@ -557,7 +559,7 @@ class Scene constructor(
         val tall = ground - horizon
         if (state.landscape == Landscape.MEADOW || state.landscape == Landscape.DESERT) return
         for (i in 0 until 16) {       // ripples on the water or the asphalt
-            val age = (n + i) % 4
+            val age = (phase * FRAMES + i) % FRAMES
             val p = .15f + .75f * hash(i, 111)
             val cx = round(hash(i, 112) * w)
             val cy = horizon + round(p * tall)
@@ -566,7 +568,7 @@ class Scene constructor(
             for (g in 0 until 40) {
                 val q = g * PI / 20
                 val y = cy + round(sin(q) * ry).toInt()
-                if (y < ground - 5) put(cx + round(cos(q) * rx).toInt(), y, if (age == 3) 3f else 4.3f)
+                if (y < ground - 5) put(cx + round(cos(q) * rx).toInt(), y, if (age >= 3) 3f else 4.3f)
             }
         }
     }

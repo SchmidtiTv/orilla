@@ -42,7 +42,10 @@ open class Widget : AppWidgetProvider() {
         /** The three sizes of the widget picker. All of them can be stretched afterwards. */
         val SIZES: Array<Class<*>> = arrayOf(Small::class.java, Wide::class.java, Widget::class.java)
 
-        private val FRAME_IDS = intArrayOf(R.id.f0, R.id.f1, R.id.f2, R.id.f3)
+        private val FRAME_IDS = intArrayOf(
+            R.id.f0, R.id.f1, R.id.f2, R.id.f3, R.id.f4, R.id.f5, R.id.f6, R.id.f7,
+            R.id.f8, R.id.f9, R.id.f10, R.id.f11, R.id.f12, R.id.f13, R.id.f14, R.id.f15,
+        )
 
         /** Repaints off the main thread and, if [fetch], downloads new data when it is due. */
         fun runAsync(r: BroadcastReceiver, c: Context, fetch: Boolean) {
@@ -116,8 +119,11 @@ open class Widget : AppWidgetProvider() {
                 var height = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
                 if (width <= 0 || height <= 0) { width = 320; height = 330 }
                 val v = RemoteViews(c.packageName, R.layout.widget)
-                val h = Painter.paint(c, f, round(width * d), round(height * d), frames, frames == 1)
-                for (i in FRAME_IDS.indices) v.setImageViewBitmap(FRAME_IDS[i], h.frames[i % h.frames.size])
+                val rainy = f.state.sky == Scene.RAIN || f.state.sky == Scene.STORM
+                val count = if (frames > 1 && rainy) FRAME_IDS.size else frames
+                val h = Painter.paint(c, f, round(width * d), round(height * d), count, frames == 1)
+                // Hold each ordinary frame for four ticks, or the playback still for the whole loop.
+                for (i in FRAME_IDS.indices) v.setImageViewBitmap(FRAME_IDS[i], h.frames[i * count / FRAME_IDS.size])
                 v.setContentDescription(android.R.id.background, f.description(c.resources))
                 // The landscape opens the app; the bars and the button stay in the widget
                 v.setOnClickPendingIntent(

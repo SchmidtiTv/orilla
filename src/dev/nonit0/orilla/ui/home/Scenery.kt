@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -43,7 +44,8 @@ fun Scenery(home: Home, top: Int, actions: HomeActions, modifier: Modifier) = Bo
     var view by remember { mutableStateOf<LandscapeView?>(null) }
     AndroidView(
         factory = { LandscapeView(it, actions).also { v -> view = v } },
-        modifier = Modifier.fillMaxSize(),
+        // Its own layer, so that its animation does not redraw the controls on top
+        modifier = Modifier.fillMaxSize().graphicsLayer(),
         onRelease = { it.close() },
         update = { it.show(home.snapshot, cell, top, home.before, home.after, home.playing) },
     )

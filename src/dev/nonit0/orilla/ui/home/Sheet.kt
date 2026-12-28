@@ -1,9 +1,12 @@
 package dev.nonit0.orilla.ui.home
 
+import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Picture
 import android.os.SystemClock
 import dev.nonit0.orilla.landscape.Landscape
 import dev.nonit0.orilla.scene.Scene
+import dev.nonit0.orilla.ui.Painter
 import dev.nonit0.orilla.weather.Weather
 
 /** A painted screen: its scene, its texts and its frames, which are filled in as they get painted. */
@@ -46,6 +49,20 @@ internal class Sheet(width: Int, height: Int, val snapshot: Weather.Snapshot, to
     fun frame(): Bitmap? = frames[now()]
     fun frontFrame(): Bitmap? = fronts[now()]
     private fun now() = step().mod(Scene.FRAMES).let { if (frames[it] != null) it else first }
+
+    private var texts: Picture? = null
+    private var textsCell = 0
+
+    /** The texts, laid out only once: they do not change while the sheet is on the screen. */
+    fun texts(c: Context, cell: Int): Picture {
+        texts?.let { if (textsCell == cell) return it }
+        val p = Picture()
+        Painter.drawTexts(c, p.beginRecording(scene.w * cell, scene.h * cell), scene, snapshot, cell, scene.h * cell)
+        p.endRecording()
+        texts = p
+        textsCell = cell
+        return p
+    }
 
     private fun bitmap(px: IntArray, w: Int = scene.w, h: Int = scene.h) = Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
 

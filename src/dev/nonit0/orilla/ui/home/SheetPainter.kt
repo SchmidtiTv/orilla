@@ -8,6 +8,7 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.os.SystemClock
 import dev.nonit0.orilla.landscape.Landscape
+import dev.nonit0.orilla.landscape.Mover
 import dev.nonit0.orilla.scene.Falling
 import dev.nonit0.orilla.scene.Scene
 import dev.nonit0.orilla.ui.Painter
@@ -40,8 +41,9 @@ internal class SheetPainter(private val context: Context) {
 
     private val cells = Paint().apply { isFilterBitmap = false }
     private val target = Rect()
-    private val bright = Points()
-    private val soft = Points()
+    private var overlay: Overlay? = null
+    /** For the side that comes in while swiping, which is drawn in the same frame as the one in the middle. */
+    private var sideOverlay: Overlay? = null
 
     /** Changes to [next], blending if it looks different. */
     fun morph(next: Sheet) {
@@ -77,7 +79,8 @@ internal class SheetPainter(private val context: Context) {
         val s = shown ?: return 420
         return when {
             before != null || playing || disc.moving(s) || rain != (if (s.raining) 1f else 0f) || snow != (if (s.snowing) 1f else 0f) -> 0
-            s.raining || s.snowing -> 33
+            s.raining -> 10     // 60 a second: on a 120 Hz screen, every other chance
+            s.snowing -> 33
             Landscape.movers(s.scene, 0.0).isNotEmpty() -> 90
             else -> 420
         }
@@ -108,14 +111,19 @@ internal class SheetPainter(private val context: Context) {
         s.frame()?.let { if (side) paste(c, it, cell) else blend(c, it, cell) }
         if (side) disc.drawStill(c, s, cell) else disc.draw(c, s, frontBefore, progress(), cell)
         if (old != null) movers(c, old.scene, seconds, cell)
-        val layer = if (old == null) -1 else c.saveLayerAlpha(0f, 0f, (e.w * cell).toFloat(), (e.h * cell).toFloat(), (progress() * 255).toInt())
-        movers(c, e, seconds, cell)
-        if (layer >= 0) c.restoreToCount(layer)
-        if (rain > 0) falling(c, e, cell) { Falling.rain(e, seconds, rain, it) }
-        if (snow > 0) falling(c, e, cell) { Falling.snow(e, seconds, snow, it) }
+        if (old != null) {
+            val layer = c.saveLayerAlpha(0f, 0f, (e.w * cell).toFloat(), (e.h * cell).toFloat(), (progress() * 255).toInt())
+            movers(c, e, seconds, cell)
+            c.restoreToCount(layer)
+        }
+        val o = overlay(e, side)
+        if (old == null) for (v in Landscape.movers(e, seconds)) o.stamp(v, e.pal)
+        if (rain > 0) Falling.rain(e, seconds, rain, o)
+        if (snow > 0) Falling.snow(e, seconds, snow, o)
+        o.bitmap()?.let { paste(c, it, cell) }
         if (!side) disc.outline(c, s, cell)
         s.front?.let { paste(c, it, cell) }
-        Painter.drawTexts(context, c, e, s.snapshot, cell, e.h * cell)
+        c.drawPicture(s.texts(context, cell))
     }
 
     private fun progress(): Float = if (before == null) 1f else min(1f, (SystemClock.uptimeMillis() - start) / MORPH.toFloat())
@@ -137,29 +145,52 @@ internal class SheetPainter(private val context: Context) {
         for (v in Landscape.movers(e, seconds)) Painter.paste(c, v.sprite, e.pal, v.x, v.y, cell)
     }
 
-    private inline fun falling(c: Canvas, e: Scene, cell: Int, fall: (Falling.Cells) -> Unit) {
-        bright.clear()
-        soft.clear()
-        fall { x, y, light -> if (y >= 0) (if (light) bright else soft).add((x + .5f) * cell, (y + .5f) * cell) }
-        soft.draw(c, cell, e.pal[4])
-        bright.draw(c, cell, e.pal[5])
+    /** The empty overlay for [e]. */
+    private fun overlay(e: Scene, side: Boolean): Overlay {
+        val last = if (side) sideOverlay else overlay
+        val o = if (last != null && last.w == e.w && last.h == e.h) last else Overlay(e.w, e.h)
+        if (side) sideOverlay = o else overlay = o
+        o.start(e.pal)
+        return o
     }
 
-    /** Loose cells of the same color, drawn in one go. */
-    private class Points {
-        private var xy = FloatArray(4096)
-        private var n = 0
-        private val paint = Paint().apply { strokeCap = Paint.Cap.SQUARE }
-        fun clear() { n = 0 }
-        fun add(x: Float, y: Float) {
-            if (n + 2 > xy.size) xy = xy.copyOf(xy.size * 2)
-            xy[n++] = x
-            xy[n++] = y
+    /** What moves, painted into one small bitmap: the GPU gets a single drawing instead of thousands of loose squares. */
+    private class Overlay(val w: Int, val h: Int) : Falling.Cells {
+        private val px = IntArray(w * h)
+        private val blank = IntArray(w * h)
+        private val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        private var bright = 0
+        private var soft = 0
+        private var empty = true
+
+        fun start(pal: IntArray) {
+            if (!empty) System.arraycopy(blank, 0, px, 0, px.size)     // quicker than filling it
+            empty = true
+            bright = Scene.OPAQUE or pal[5]
+            soft = Scene.OPAQUE or pal[4]
         }
-        fun draw(c: Canvas, cell: Int, color: Int) {
-            paint.strokeWidth = cell.toFloat()
-            paint.color = Scene.OPAQUE or color
-            c.drawPoints(xy, 0, n, paint)
+
+        override fun add(x: Int, y: Int, bright: Boolean) = put(x, y, if (bright) this.bright else soft)
+
+        fun stamp(v: Mover, pal: IntArray) {
+            val q = v.sprite
+            for (j in 0 until q.h) for (i in 0 until q.w) {
+                val tone = q.t[j * q.w + i]
+                if (tone >= 0) put(v.x + i, v.y + j, Scene.OPAQUE or pal[tone])
+            }
+        }
+
+        private fun put(x: Int, y: Int, color: Int) {
+            if (x < 0 || y < 0 || x >= w || y >= h) return
+            px[y * w + x] = color
+            empty = false
+        }
+
+        /** Null if there is nothing in it. */
+        fun bitmap(): Bitmap? {
+            if (empty) return null
+            bitmap.setPixels(px, 0, w, 0, 0, w, h)
+            return bitmap
         }
     }
 }

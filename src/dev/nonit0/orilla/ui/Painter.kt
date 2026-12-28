@@ -53,15 +53,20 @@ object Painter {
         val excess = sqrt(width * height.toDouble() / 1_300_000)
         if (excess > 1) { width = (width / excess).toInt(); height = (height / excess).toInt() }
         // On narrow widgets the pixel never goes below 1.4 dp, so it can be read
-        val dp = c.resources.displayMetrics.density
-        val s = max(1, round(if (width / dp < 185) max(width / 195f, 1.4f * dp) else width / 195f))
-        val scene = Scene(round(width / s.toFloat()), round(height / s.toFloat()), f.state)
+        val screen = c.resources.displayMetrics
+        val dp = screen.density
+        val size = max(1, round(if (width / dp < 185) max(width / 195f, 1.4f * dp) else width / 195f))
+        val scene = Scene(round(width / size.toFloat()), round(height / size.toFloat()), f.state)
+        // More frames only make the bitmaps smaller, never the scene. Android allows 6 bytes per pixel of the screen for all of them; this uses 80%
+        val bytes = if (Build.VERSION.SDK_INT < 31) 4 else 2
+        val room = .8 * 6 * screen.widthPixels * screen.heightPixels / (frames * bytes)
+        val s = if (frames <= Scene.FRAMES) size else sqrt(room / (scene.w * scene.h)).toInt().coerceIn(1, size)
         val w = scene.w * s
         val h = scene.h * s
         val rounded = Build.VERSION.SDK_INT < 31
         val row = IntArray(w * s)
         val sheets = Array(frames) { n ->
-            val px = scene.paint(n)
+            val px = scene.paint(n, frames)
             val b = Bitmap.createBitmap(w, h, if (rounded) Bitmap.Config.ARGB_8888 else Bitmap.Config.RGB_565)
             for (y in 0 until scene.h) {
                 for (x in 0 until w) row[x] = px[y * scene.w + x / s]

@@ -1,4 +1,6 @@
-# Orilla
+# Weather
+
+> **This is a fork of [Nonit0/orilla](https://github.com/Nonit0/orilla)**, rewritten in Kotlin and Jetpack Compose. The idea, the pixel art and most of what the app does come from there; [what this fork adds](#what-this-fork-adds) is listed below. It is also available [with the original name and icon](https://github.com/SchmidtiTv/orilla/releases/tag/v2.3-original).
 
 ![Twelve views of the widget: dawn, day, sunset, night, rain, fog, snow and storm](vista.png)
 
@@ -21,11 +23,45 @@ Tapping it opens the app, with the day hour by hour and advice on what to wear.
 <img src="app-prado.png" width="24%" alt="The app in Madrid with the meadow, picked by hand">
 </p>
 
+## What this fork adds
+
+Compared with version 2.3 of the original:
+
+**In the app**
+
+- **The day plays smoothly.** It advances in steps of 5 minutes instead of 20, and the landscape, the light and the colors blend from one step into the next.
+- **The sun and the moon cross the sky** while the day plays, rising and setting at the horizon behind the clouds and the landscape.
+- **Live rain and snow.** They fall continuously, rain at 60 frames a second, and start, stop and slant with the wind little by little.
+- **Places sorted by dragging**, with a handle in the settings. A screen reader offers to move them up or down instead.
+- **German**, besides English and Spanish.
+- **Rain in inches** in the rain card and the map, if you use miles.
+- **Upstream alert.** A small button says how many commits of the original are not here yet, and opens them on GitHub. It can be turned off.
+
+**In the widget**
+
+- **The clock in the pixel font**, from Android 17 on.
+- **Smoother rain**, with 16 frames instead of 4.
+
+**Look**
+
+- **A new name and icon**, with a monochrome version for themed icons. The other edition keeps the original ones.
+- **The house by the lake**, redrawn with a front gable.
+
+**Under the hood**
+
+- All the code is in Kotlin, with English names, and the screens are in Jetpack Compose.
+- It builds with Gradle, and the development version installs next to the regular one.
+- The texts are in Android resources, ready to be translated.
+- New versions come from the releases of this repo.
+
+The features of the original up to 2.3 are ported by hand, among them the 24-hour or 12-hour clock, the alerts, renaming places, sharing the weather, the rain and cloud cards and the rain map. The only one left out is the “First” button in the list of places, because here they are dragged.
+
 ## Install
 
-Download `orilla.apk` from [Releases](https://github.com/SchmidtiTv/orilla/releases/latest). It needs Android 8 or later.
+Download `orilla.apk` from [Releases](https://github.com/SchmidtiTv/orilla/releases/latest). It needs Android 8 or later. If you prefer the name and the icon of the original, take it from [Orilla 2.3](https://github.com/SchmidtiTv/orilla/releases/tag/v2.3-original) instead; Android treats both as the same app, so one replaces the other.
 
 - The first time, Android asks for permission to install apps from the browser.
+- If you have the app from Nonit0, uninstall it first: it is signed with another key.
 - Play Protect may offer to scan it, because it is not on Google Play. Accept the scan and continue.
 - The app has no ads and no accounts. Approximate location is optional, and the app only asks for it when you tap “Use my location”.
 
@@ -47,13 +83,13 @@ The app and the widget follow the phone's language: English, Spanish or German, 
 
 ## Update
 
-When you open the app and there is a new version, a window appears with a button to update. You can leave it for later or skip that version. Android asks you to confirm the installation and, the first time, to let Orilla install apps. On Android 12 or later it can also install new versions by itself: turn it on in “Places and settings” with “Install them automatically”, and allow Orilla to install apps once. Play Protect may ask to scan a version the first time it sees it; if you decline, the app does not insist and leaves the button there. To find out whether there is a new version it asks GitHub, at most once an hour and only when you open it, or once a day if it installs them by itself; it does not send any of your data. With “Check on open: off” it only asks when you tap “Check for a new version”. If you have 1.5, you need to install 1.5.1 by hand.
+When you open the app and there is a new version, a window appears with a button to update. You can leave it for later or skip that version. Android asks you to confirm the installation and, the first time, to let the app install others. On Android 12 or later it can also install new versions by itself: turn it on in “Places and settings” with “Install them automatically”, and allow it to install apps once. Play Protect may ask to scan a version the first time it sees it; if you decline, the app does not insist and leaves the button there. To find out whether there is a new version it asks GitHub, at most once an hour and only when you open it, or once a day if it installs them by itself; it does not send any of your data. With “Check on open: off” it only asks when you tap “Check for a new version”.
 
-This is a port of [Nonit0/orilla](https://github.com/Nonit0/orilla) to Kotlin. When the original has commits that are not here yet, a small button below the landscape says how many, and tapping it shows them on GitHub. It asks at most once an hour, when you open the app; “Upstream alert: off” in “Places and settings” turns it off.
+For the upstream alert, it asks GitHub at most once an hour, when you open the app; “Upstream alert: off” in “Places and settings” turns it off.
 
 ## Privacy
 
-Orilla has no server of its own, no accounts, no ads and no statistics. The places and the settings are only stored on the phone. This is what goes out to the internet, always over HTTPS:
+The app has no server of its own, no accounts, no ads and no statistics. The places and the settings are only stored on the phone. This is what goes out to the internet, always over HTTPS:
 
 - To [Open-Meteo](https://open-meteo.com/en/terms): the coordinates of each place, rounded to two decimals (about 1 km), for the forecast and the air. The first time it also uses them for the height of the land around it and the rain of the last year, and sends the name of the place to find out how many people live there. When you load the rain map, it sends a grid of 49 points (7×7, about 200 × 200 km around the place, also rounded to two decimals) for the forecast of the next 12 hours and, the first time for each place, for the height of the land; from then on, it does so again when you open that place and its map is more than 20 minutes old. When you search for a city, it sends what you type. The name you give to a place never leaves the phone.
 - To Android's map service (on most phones, Google's): your approximate location, only if you tap “Use my location” or if that place moves with you, to find out what the place is called.
@@ -64,7 +100,7 @@ As with any connection, those services see the IP address of the phone.
 ## Build
 
 - `./gradlew installDebug` installs the development version on the connected phone, with its own ID, next to the regular one.
-- `./build.sh` creates a signed `build/orilla.apk` (it uses the SDK from `ANDROID_HOME`, `local.properties` or `~/Android/Sdk`).
+- `./build.sh` creates and signs `build/orilla.apk` and, with the original name and icon, `build/original/orilla.apk` (it uses the SDK from `ANDROID_HOME`, `local.properties` or `~/Android/Sdk`).
 - The code is in `src/dev/nonit0/orilla`, organized by package: `scene` (the lake, what all landscapes share and the small drawings), `landscape` (the other four landscapes, one per file), `weather` (downloads and reads the data), `places` (the saved places), `widget`, `update` (the half-hourly job and new versions) and `ui` (the screens, in Compose: `home`, the main one; `settings`; and `parts`, the shared buttons and frames).
 - The texts are in `res/values/strings.xml` (English), `res/values-es/strings.xml` (Spanish) and `res/values-de/strings.xml` (German); the build copies the Spanish ones for Catalan, Galician, Basque and Asturian. Library versions are in `gradle/libs.versions.toml`.
 - `scene` and `landscape` do not depend on Android. `./gradlew landscapes` draws all the landscapes in `build/landscapes.png`; `skies` draws every sky, `rainMap` a made-up rain map and `sprites` the small drawings, all without an emulator. `./gradlew assets` redraws the icon and the previews in the widget picker.

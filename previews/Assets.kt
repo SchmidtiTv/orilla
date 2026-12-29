@@ -20,9 +20,58 @@ object Assets {
         save(e, 195, 205, 3, 0, 0, 195, 205, a[0] + "/preview.png")
         save(e, 184, 90, 3, 0, 0, 184, 90, a[0] + "/preview_wide.png")
         save(e, 115, 125, 4, 0, 0, 115, 125, a[0] + "/preview_small.png")
-        e.hasData = false
-        e.temps = null
-        save(e, 195, 205, 2, 20, 18, 96, 96, a[0] + "/icon_background.png")
+        icon(File(a[0]))
+    }
+
+    private fun icon(directory: File) {
+        val sky = BufferedImage(36, 36, BufferedImage.TYPE_INT_RGB)
+        val weather = BufferedImage(36, 36, BufferedImage.TYPE_INT_ARGB)
+        val silhouette = BufferedImage(36, 36, BufferedImage.TYPE_INT_ARGB)
+        val colors = mapOf(
+            'y' to 0xffdc55, 'o' to 0xffa43c, 'w' to 0xfffef5,
+            'b' to 0xc3e6f4, 's' to 0x78b6db
+        )
+        val sprite = listOf(
+            "......yy..............",
+            "......yy..............",
+            "..y........y..........",
+            "......................",
+            ".....yyyy.............",
+            "....yyyyyy............",
+            "...yyyyyyyy...........",
+            "yy.yyyyyyooowww.......",
+            "yy.yyyyyooowwwww......",
+            "...oyyyooowwwwwww.....",
+            "....ooowwwwwwwwww.....",
+            ".....wwwwwwwwwwwww....",
+            "....wwwwwwwwwwwwwww...",
+            "...wwwwwwwwwwwwwwwww..",
+            "..wwwwwwwwwwwwwwwwww..",
+            "..wwwwwwwwwwwwwwwwwb..",
+            "..bwwwwwwwwwwwwwwwbb..",
+            "...bbbbbbbbbbbbbbbb...",
+            "....ssssssssssssss...."
+        )
+        for (y in 0 until 36) for (x in 0 until 36) {
+            sky.setRGB(x, y, when {
+                y < 12 -> 0x287bb9
+                y < 21 -> 0x328fc6
+                else -> 0x40a3ce
+            })
+        }
+        sprite.forEachIndexed { y, row ->
+            row.forEachIndexed pixelLoop@ { x, pixel ->
+                val color = colors[pixel] ?: return@pixelLoop
+                weather.setRGB(x + 7, y + 9, color or (0xff shl 24))
+                silhouette.setRGB(x + 7, y + 9, -1)
+            }
+        }
+        // Enlarge the pixels before Android scales the layers for the launcher.
+        for ((name, layer) in mapOf("background" to sky, "foreground" to weather, "monochrome" to silhouette)) {
+            val enlarged = BufferedImage(432, 432, BufferedImage.TYPE_INT_ARGB)
+            enlarged.paste(layer.getRGB(0, 0, 36, 36, null, 0, 36), 36, 12, 0, 0)
+            ImageIO.write(enlarged, "png", File(directory, "icon_$name.png"))
+        }
     }
 
     /** Saves the part of the scene that starts at [x0], [y0], enlarged [s] times. */

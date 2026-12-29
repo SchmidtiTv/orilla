@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <!-- Identity -->
-  <string name="app" translatable="false">Orilla</string>
-  <string name="widget_small" translatable="false">Orilla 2×2</string>
-  <string name="widget_wide" translatable="false">Orilla 4×2</string>
-  <string name="widget_large" translatable="false">Orilla 4×4</string>
+  <string name="app">Weather</string>
+  <string name="widget_small">Weather 2×2</string>
+  <string name="widget_wide">Weather 4×2</string>
+  <string name="widget_large">Weather 4×4</string>
   <string name="desc">The weather in a pixel art landscape</string>
 
   <!-- Language of these texts, for the services that give names of places -->
@@ -227,15 +227,15 @@
   <string name="map_loading">Loading map…</string>
 
   <!-- New versions of the app -->
-  <string name="release_banner">There is a new version of Orilla, %1$s.</string>
-  <string name="release_title">There is a new Orilla</string>
+  <string name="release_banner">There is a new version of Weather, %1$s.</string>
+  <string name="release_title">Weather update available</string>
   <string name="release_text">Version %1$s is out and you have %2$s. Your places and widgets stay as they are.</string>
   <string name="install_version">Install %1$s</string>
   <string name="downloading">Downloading…</string>
   <string name="not_now">Not now</string>
   <string name="skip_version">Skip this version</string>
   <string name="release_failed">Could not download it. Check your connection.</string>
-  <string name="release_not_signed">The file is not signed by Orilla. Not installing it.</string>
+  <string name="release_not_signed">The file is not signed by Weather. Not installing it.</string>
   <string name="install_no_space">Not enough space on the phone to install it.</string>
   <string name="install_cancelled">Installation cancelled.</string>
   <string name="install_refused">Android did not allow the installation.</string>
@@ -246,9 +246,9 @@
   <string name="check_on_open">Check on open: on</string>
   <string name="no_check_on_open">Check on open: off</string>
   <string name="check_off">Automatic checks are off.</string>
-  <string name="auto_on">Orilla checks once a day and installs new ones by itself while you are not using it.</string>
-  <string name="auto_pending">To install them by itself, Orilla still needs permission to install apps.</string>
-  <string name="auto_offer">Orilla can install new ones by itself. Android will ask you once to let it install apps.</string>
+  <string name="auto_on">Weather checks once a day and installs new ones by itself while you are not using it.</string>
+  <string name="auto_pending">To install them by itself, Weather still needs permission to install apps.</string>
+  <string name="auto_offer">Weather can install new ones by itself. Android will ask you once to let it install apps.</string>
   <string name="auto_stop">Stop installing them automatically</string>
   <string name="auto_permission">Give permission</string>
   <string name="auto_start">Install them automatically</string>
@@ -317,7 +317,7 @@
   <string name="widget_help">Tap the landscape to open the app, a bar to see that hour and the triangle to play the whole day.</string>
   <string name="widget_help_several">You can add one for each place.</string>
   <string name="widget_help_one">With more places you can have several at once.</string>
-  <string name="widget_by_hand">Your home screen does not allow adding it from here. Long-press an empty spot, open Widgets and look for Orilla.</string>
+  <string name="widget_by_hand">Your home screen does not allow adding it from here. Long-press an empty spot, open Widgets and look for Weather.</string>
   <string name="widget_size">Size %1$s</string>
   <string name="widget_add">Add to home screen</string>
   <string name="widget_add_for">Add the one for %1$s</string>

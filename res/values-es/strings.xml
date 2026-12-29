@@ -207,15 +207,15 @@
   <string name="map_loading">Bajando mapa…</string>
 
   <!-- New versions of the app -->
-  <string name="release_banner">Hay una versión nueva de Orilla, la %1$s.</string>
-  <string name="release_title">Hay una Orilla nueva</string>
+  <string name="release_banner">Hay una versión nueva de Weather, la %1$s.</string>
+  <string name="release_title">Hay una actualización de Weather</string>
   <string name="release_text">Ya está la %1$s y tú tienes la %2$s. Tus sitios y tus widgets se quedan como están.</string>
   <string name="install_version">Instalar la %1$s</string>
   <string name="downloading">Bajando…</string>
   <string name="not_now">Ahora no</string>
   <string name="skip_version">No avisar más de esta</string>
   <string name="release_failed">No he podido bajarla. Mira la conexión.</string>
-  <string name="release_not_signed">El archivo no lleva la firma de Orilla. No lo instalo.</string>
+  <string name="release_not_signed">El archivo no lleva la firma de Weather. No lo instalo.</string>
   <string name="install_no_space">No hay sitio en el móvil para instalarla.</string>
   <string name="install_cancelled">Instalación cancelada.</string>
   <string name="install_refused">Android no ha dejado instalarla.</string>
@@ -226,9 +226,9 @@
   <string name="check_on_open">Buscar al abrir: sí</string>
   <string name="no_check_on_open">Buscar al abrir: no</string>
   <string name="check_off">La búsqueda automática está apagada.</string>
-  <string name="auto_on">Orilla mira una vez al día si hay otra y la instala sola cuando no la estás usando.</string>
-  <string name="auto_pending">Para que se instale sola, falta que dejes a Orilla instalar apps.</string>
-  <string name="auto_offer">Orilla puede instalar las nuevas sola. Android te pedirá una vez que la dejes instalar apps.</string>
+  <string name="auto_on">Weather mira una vez al día si hay otra y la instala sola cuando no la estás usando.</string>
+  <string name="auto_pending">Para que se instale sola, falta que dejes a Weather instalar apps.</string>
+  <string name="auto_offer">Weather puede instalar las nuevas sola. Android te pedirá una vez que la dejes instalar apps.</string>
   <string name="auto_stop">Dejar de instalarlas solas</string>
   <string name="auto_permission">Dar el permiso</string>
   <string name="auto_start">Instalarlas solas</string>
@@ -296,7 +296,7 @@
   <string name="widget_help">Toca el paisaje para abrir la app, una barra para ver esa hora y el triángulo para pasar el día entero.</string>
   <string name="widget_help_several">Puedes poner uno por cada sitio.</string>
   <string name="widget_help_one">Con más sitios puedes poner varios a la vez.</string>
-  <string name="widget_by_hand">Tu pantalla de inicio no deja ponerlo desde aquí. Mantén pulsado un hueco, entra en Widgets y busca Orilla.</string>
+  <string name="widget_by_hand">Tu pantalla de inicio no deja ponerlo desde aquí. Mantén pulsado un hueco, entra en Widgets y busca Weather.</string>
   <string name="widget_size">Tamaño %1$s</string>
   <string name="widget_add">Poner en la pantalla de inicio</string>
   <string name="widget_add_for">Poner el de %1$s</string>

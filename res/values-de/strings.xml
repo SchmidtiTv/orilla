@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <!-- Identity -->
+  <string name="app">Wetter</string>
+  <string name="widget_small">Wetter 2×2</string>
+  <string name="widget_wide">Wetter 4×2</string>
+  <string name="widget_large">Wetter 4×4</string>
   <string name="desc">Das Wetter in einer Pixel-Art-Landschaft</string>
 
   <!-- Language of these texts, for the services that give names of places -->
@@ -207,15 +211,15 @@
   <string name="map_loading">Karte wird geladen…</string>
 
   <!-- New versions of the app -->
-  <string name="release_banner">Es gibt eine neue Version von Orilla: %1$s.</string>
-  <string name="release_title">Es gibt ein neues Orilla</string>
+  <string name="release_banner">Es gibt eine neue Version von Wetter: %1$s.</string>
+  <string name="release_title">Update für Wetter verfügbar</string>
   <string name="release_text">Version %1$s ist da, du hast %2$s. Deine Orte und Widgets bleiben, wie sie sind.</string>
   <string name="install_version">%1$s installieren</string>
   <string name="downloading">Wird geladen…</string>
   <string name="not_now">Nicht jetzt</string>
   <string name="skip_version">Diese Version überspringen</string>
   <string name="release_failed">Der Download hat nicht geklappt. Prüfe deine Verbindung.</string>
-  <string name="release_not_signed">Die Datei ist nicht von Orilla signiert. Sie wird nicht installiert.</string>
+  <string name="release_not_signed">Die Datei ist nicht von Wetter signiert. Sie wird nicht installiert.</string>
   <string name="install_no_space">Auf dem Handy ist nicht genug Platz für die Installation.</string>
   <string name="install_cancelled">Installation abgebrochen.</string>
   <string name="install_refused">Android hat die Installation nicht zugelassen.</string>
@@ -226,9 +230,9 @@
   <string name="check_on_open">Beim Öffnen suchen: ja</string>
   <string name="no_check_on_open">Beim Öffnen suchen: nein</string>
   <string name="check_off">Die automatische Suche ist ausgeschaltet.</string>
-  <string name="auto_on">Orilla sucht einmal am Tag nach neuen Versionen und installiert sie selbst, während du es nicht benutzt.</string>
-  <string name="auto_pending">Damit Orilla sie selbst installieren kann, fehlt noch die Erlaubnis, Apps zu installieren.</string>
-  <string name="auto_offer">Orilla kann neue Versionen selbst installieren. Android fragt dich einmal, ob es Apps installieren darf.</string>
+  <string name="auto_on">Wetter sucht einmal am Tag nach neuen Versionen und installiert sie selbst, während du es nicht benutzt.</string>
+  <string name="auto_pending">Damit Wetter sie selbst installieren kann, fehlt noch die Erlaubnis, Apps zu installieren.</string>
+  <string name="auto_offer">Wetter kann neue Versionen selbst installieren. Android fragt dich einmal, ob es Apps installieren darf.</string>
   <string name="auto_stop">Nicht mehr automatisch installieren</string>
   <string name="auto_permission">Erlaubnis geben</string>
   <string name="auto_start">Automatisch installieren</string>
@@ -296,7 +300,7 @@
   <string name="widget_help">Tippe auf die Landschaft, um die App zu öffnen, auf einen Balken für die jeweilige Stunde und auf das Dreieck, um den ganzen Tag abzuspielen.</string>
   <string name="widget_help_several">Du kannst für jeden Ort eins hinzufügen.</string>
   <string name="widget_help_one">Mit mehr Orten kannst du mehrere gleichzeitig haben.</string>
-  <string name="widget_by_hand">Dein Startbildschirm erlaubt das Hinzufügen von hier aus nicht. Halte eine freie Stelle gedrückt, öffne Widgets und such nach Orilla.</string>
+  <string name="widget_by_hand">Dein Startbildschirm erlaubt das Hinzufügen von hier aus nicht. Halte eine freie Stelle gedrückt, öffne Widgets und such nach Wetter.</string>
   <string name="widget_size">Größe %1$s</string>
   <string name="widget_add">Zum Startbildschirm hinzufügen</string>
   <string name="widget_add_for">Für %1$s hinzufügen</string>

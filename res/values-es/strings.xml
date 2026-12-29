@@ -177,6 +177,34 @@
   <string name="visibility_haze">Algo de bruma</string>
   <string name="visibility_poor">Poca visibilidad</string>
   <string name="visibility_fog">Niebla cerrada</string>
+  <string name="rain_value">Lluvia %1$s</string>
+  <string name="rain_no_amount">Lluvia: sin cantidad</string>
+  <string name="rain_day">Día: %1$s</string>
+  <string name="clouds">Nubes</string>
+  <string name="clouds_none">Cielo despejado</string>
+  <string name="clouds_few">Algunas nubes</string>
+
+  <!-- Rain map -->
+  <string name="rain_map">Mapa de lluvia</string>
+  <string name="map_about">Unos 200 × 200 km con la previsión de las próximas 12 horas.</string>
+  <string name="map_spoken">Mapa de lluvia de la zona. Toca o desliza en horizontal para cambiar de hora.</string>
+  <string name="map_status">%1$s · Aquí %2$s · Máx. en 100 km: %3$s</string>
+  <string name="map_no_data">sin datos</string>
+  <string name="map_relief">%1$s · Relieve real</string>
+  <string name="map_expired">El mapa guardado es del %1$s, %2$s, y ya ha pasado. Actualízalo cuando haya conexión.</string>
+  <string name="map_failed">No he podido bajar el mapa. Mira la conexión.</string>
+  <string name="map_light">ligera</string>
+  <string name="map_moderate">moderada</string>
+  <string name="map_heavy">fuerte</string>
+  <string name="map_possible">posible</string>
+  <string name="map_likely">probable</string>
+  <string name="map_certain">casi segura</string>
+  <string name="map_play">Pasar %1$s h</string>
+  <string name="map_pause">Pausa</string>
+  <string name="map_unit">Ver cantidad o probabilidad: %1$s</string>
+  <string name="map_load">Cargar mapa de lluvia</string>
+  <string name="map_refresh">Actualizar mapa</string>
+  <string name="map_loading">Bajando mapa…</string>
 
   <!-- New versions of the app -->
   <string name="release_banner">Hay una versión nueva de Orilla, la %1$s.</string>
@@ -195,6 +223,9 @@
   <string name="versions">Versiones nuevas</string>
   <string name="version_current">Tienes la %1$s.</string>
   <string name="version_new">Tienes la %1$s y ya está la %2$s.</string>
+  <string name="check_on_open">Buscar al abrir: sí</string>
+  <string name="no_check_on_open">Buscar al abrir: no</string>
+  <string name="check_off">La búsqueda automática está apagada.</string>
   <string name="auto_on">Orilla mira una vez al día si hay otra y la instala sola cuando no la estás usando.</string>
   <string name="auto_pending">Para que se instale sola, falta que dejes a Orilla instalar apps.</string>
   <string name="auto_offer">Orilla puede instalar las nuevas sola. Android te pedirá una vez que la dejes instalar apps.</string>

@@ -23,6 +23,7 @@ import dev.nonit0.orilla.ui.parts.Title
 import dev.nonit0.orilla.ui.parts.Tone
 import dev.nonit0.orilla.ui.parts.board
 import dev.nonit0.orilla.ui.parts.rememberBeat
+import dev.nonit0.orilla.weather.Astronomy
 import dev.nonit0.orilla.weather.Weather
 import java.lang.Math.round
 import kotlin.math.abs
@@ -44,6 +45,8 @@ private fun gauges(r: Resources, o: Weather.Forecast, day: Int, hour: Int): List
         airQuality(r, o.air("european_aqi", instant), o.air("pm2_5", instant), o.air("pm10", instant)),
         pressure(r, o.value("pressure_msl", i), o.value("pressure_msl", i - 3)),
         visibility(r, o.value("visibility", i) / 1000),
+        rain(r, o.value("precipitation", i), o.value("precipitation_probability", i), o.dayValue("precipitation_sum", day)),
+        clouds(r, o.value("cloud_cover", i), if (o.night(instant)) Astronomy.phase(instant) else null),
     )
 }
 
@@ -102,6 +105,31 @@ private fun visibility(r: Resources, km: Double): Gauge {
         else -> r.getString(R.string.visibility_fog)
     }
     return gauge(r, km, r.getString(R.string.visibility), r.getString(R.string.visibility_value, Weather.distance(r, km)), detail) { Drawings.ridges(km) }
+}
+
+/** If only the amount or only the chance is missing, it says so instead of showing a zero. */
+private fun rain(r: Resources, mm: Double, chance: Double, wholeDay: Double): Gauge {
+    val title = if (mm.isNaN()) r.getString(R.string.rain_no_amount) else r.getString(R.string.rain_value, Weather.rainAmount(r, mm))
+    val detail = listOfNotNull(
+        if (chance.isNaN()) null else "${round(chance)} %",
+        if (wholeDay.isNaN()) null else r.getString(R.string.rain_day, Weather.rainAmount(r, wholeDay)),
+    ).joinToString(" · ")
+    return gauge(r, if (mm.isNaN()) chance else mm, r.getString(R.string.rain), title, detail) {
+        Drawings.rainGauge(if (mm.isNaN()) 0.0 else mm, if (chance.isNaN()) 0.0 else chance, it)
+    }
+}
+
+/** [phase] is that of the moon, or null in the daytime. */
+private fun clouds(r: Resources, v: Double, phase: Float?): Gauge {
+    val name = r.getString(R.string.clouds)
+    val p = round(v)
+    val detail = when {
+        p < 15 -> r.getString(R.string.clouds_none)
+        p <= 33 -> r.getString(R.string.clouds_few)
+        p <= 66 -> r.getString(R.string.partly_cloudy)
+        else -> r.getString(R.string.cloudy)
+    }
+    return gauge(r, v, name, "$name $p %", detail) { Drawings.cloudiness(v, phase) }
 }
 
 @Composable

@@ -32,6 +32,8 @@ data class Versions(
     val installed: String,
     /** The new one, or null if there is none. */
     val available: String?,
+    /** If off, new versions are neither looked for nor installed by themselves. */
+    val checksOnOpen: Boolean,
     val canAutoInstall: Boolean,
     /** They want automatic installs, and whether Android allows them already. */
     val wantsAuto: Boolean,
@@ -67,6 +69,7 @@ interface SettingsActions {
     fun onPickFahrenheit(on: Boolean)
     fun onPickMiles(on: Boolean)
     fun onPick24Hour(on: Boolean)
+    fun onToggleCheck()
     fun onToggleAuto()
     /** Installs the new version or, if there is none, checks for one. */
     fun onVersion()

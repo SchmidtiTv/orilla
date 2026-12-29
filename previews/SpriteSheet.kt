@@ -10,7 +10,7 @@ import javax.imageio.ImageIO
 /** Sheet with all the small drawings, and a check of the moon. */
 object SpriteSheet {
     private const val W = 1500
-    private const val H = 900
+    private const val H = 1250
     private const val SCALE = 5
     private val sheet = BufferedImage(W, H, BufferedImage.TYPE_INT_RGB)
     private val pal = Scene.pal(Scene.State().apply { dayPart = Scene.DAY })
@@ -40,7 +40,10 @@ object SpriteSheet {
         add(Drawings.moon(.5f)); add(Drawings.moon(.2f))
         add(Drawings.sunPath(170, .355f, .74f, .55f))
         add(Drawings.steps(11, 3)); add(Drawings.steps(5, 2)); add(Drawings.jar(.61f, 0)); add(Drawings.compass(30f))
-        add(Drawings.barometer(.6f)); add(Drawings.ridges(11.0)); add(Drawings.ridges(48.0)); add(Drawings.range(50, .2f, .8f, .5f))
+        add(Drawings.barometer(.6f))
+        for (p in intArrayOf(0, 33, 34, 66, 67, 98)) add(Drawings.cloudiness(p.toDouble(), null))
+        for (p in intArrayOf(10, 50, 90)) for (i in 0 until 8) add(Drawings.cloudiness(p.toDouble(), i / 8f))
+        add(Drawings.rainGauge(3.0, 80.0, 0)); add(Drawings.ridges(11.0)); add(Drawings.ridges(48.0)); add(Drawings.range(50, .2f, .8f, .5f))
         ImageIO.write(sheet, "png", File(a[0]))
         val day = 86_400_000L
         for (i in 0 until 3) {

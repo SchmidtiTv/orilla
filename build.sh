@@ -4,7 +4,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 SDK="${ANDROID_HOME:-$(sed -n 's/^sdk\.dir=//p' local.properties 2>/dev/null || true)}"; SDK="${SDK:-$HOME/Android/Sdk}"
 export ANDROID_HOME="$SDK"
-BT="$SDK/build-tools/36.1.0"
+BT="${BUILD_TOOLS:-$(ls -d "$SDK/build-tools"/* 2>/dev/null | sort -V | tail -n 1 || true)}"
+if [ ! -x "$BT/apksigner" ]; then echo "The Android build tools are missing in $SDK" >&2; exit 1; fi
 ./gradlew assets
 ./gradlew assembleRelease
 "$BT/zipalign" -f 4 build/outputs/apk/release/*-release-unsigned.apk build/aligned.apk

@@ -47,6 +47,9 @@ object Landscape {
         else -> false
     }
 
+    /** Whether that landscape has cars, people or animals moving on it. */
+    fun hasMovers(s: Scene): Boolean = !s.state.skeleton && s.state.landscape in CITY..DESERT
+
     /** The app draws them separately, at whatever second it is; in the widget they are part of its 4 frames. */
     fun movers(s: Scene, seconds: Double): List<Mover> = when (if (s.state.skeleton) LAKE else s.state.landscape) {
         CITY -> traffic(s, seconds, true)

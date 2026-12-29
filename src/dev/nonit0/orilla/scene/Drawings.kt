@@ -166,17 +166,17 @@ object Drawings {
         return round(hor - (if (v > 0) v / (1 - semi) * 23 else v / (1 + semi) * 7))
     }
 
-    fun moon(phase: Float): Sprite {
-        val r = 13
-        val c = Sprite(2 * r + 1, 2 * r + 1)
+    fun moon(phase: Float): Sprite = Sprite(27, 27).also { moon(it, 13, 13, 13, phase) }
+
+    private fun moon(c: Sprite, cx: Int, cy: Int, r: Int, phase: Float) {
+        val new = phase < .034f || phase > .966f
         for (y in -r..r) for (x in -r..r) {
             if (x * x + y * y > r * r + r * .5f) continue
             val edge = sqrt(max(0, r * r - y * y).toDouble()) * cos(phase * 2 * PI)
-            val lit = abs(phase - .5f) < .034f || (if (phase < .5f) x >= edge else x <= -edge)
+            val lit = !new && (abs(phase - .5f) < .034f || (if (phase < .5f) x >= edge else x <= -edge))
             val crater = Scene.craters(x, y, r / 11f)
-            c.put(x + r, y + r, if (lit) (if (crater) 4 else 5) else if (crater) 1 else 2)
+            c.put(x + cx, y + cy, if (lit) (if (crater) 4 else 5) else if (crater) 1 else 2)
         }
-        return c
     }
 
     // ---------- gauges, 26 tall ----------
@@ -255,6 +255,42 @@ object Drawings {
         for (k in 0 until 3) for (x in 0 until GAUGE_W) {
             val a = round(4 + (2 - k) * 6 + 9 * Scene.fbm(x / (9f + k * 3), 11f + k * 9))
             for (y in GAUGE_H - 1 - a until GAUGE_H) c.put(x, y, if (km >= away[k]) tone[k] else if ((x + y) % 3 == 0) 2 else -1)
+        }
+        return c
+    }
+
+    /** Rain gauge that fills up to 10 mm or, if there is no amount, with the [chance] in percent. Drops fall next to it when rain is expected. */
+    fun rainGauge(mm: Double, chance: Double, n: Int): Sprite {
+        val c = Sprite(GAUGE_W, GAUGE_H)
+        val x = 6
+        val width = 16
+        val level = (if (mm > 0) mm / 10 else chance / 160).coerceIn(0.0, 1.0).toFloat()
+        val surface = round(GAUGE_H - 3 - 15 * level)
+        c.rect(x - 1, 5, width + 2, 1, 4).rect(x, 6, width, GAUGE_H - 7, 4).rect(x + 1, 6, width - 2, GAUGE_H - 8, 0)
+        for (i in 1 until 4) c.rect(x + width - 4, GAUGE_H - 3 - i * 4, 3, 1, 3)
+        if (level > .02f) for (i in x + 1 until x + width - 1) {
+            val o = surface + (i + n) / 3 % 2
+            for (y in o until GAUGE_H - 2) c.put(i, y, if (y == o) 5 else Scene.RAIN_BLUE)
+        }
+        if (chance >= 20 || mm > 0) for (k in 0 until 3) c.rect(28 + k * 5, 3 + (n * 4 + k * 7) % 18, 1, 3, if (k == 1) 5 else Scene.RAIN_BLUE)
+        return c
+    }
+
+    /** Sun up to 33 % of clouds, half covered up to 66 % and only clouds from there. At night, instead of the sun, the moon with its [phase]. */
+    fun cloudiness(percent: Double, phase: Float?): Sprite {
+        val c = Sprite(GAUGE_W, GAUGE_H)
+        val p = round(percent)
+        when {
+            p <= 33 -> if (phase == null) sun(c, GAUGE_W / 2, GAUGE_H / 2, 5f) else moon(c, GAUGE_W / 2, GAUGE_H / 2, 9, phase)
+            p <= 66 -> {
+                if (phase == null) sun(c, 16, 9, 4f) else moon(c, 15, 9, 8, phase)
+                cloud(c, 18, 11, Scene.CLOUD, Scene.CLOUD2)
+            }
+            else -> {
+                cloud(c, 6, 5, Scene.CLOUD2, Scene.CLOUD3)
+                cloud(c, 24, 4, Scene.CLOUD2, Scene.CLOUD3)
+                cloud(c, 15, 11, Scene.CLOUD, Scene.CLOUD2)
+            }
         }
         return c
     }

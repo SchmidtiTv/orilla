@@ -49,6 +49,8 @@ class Scene constructor(
         var hourPart = 0f
         /** Current hour, to mark it even when looking at another one; -1 on a different day. */
         var now = -1
+        /** Speed of the wind in km/h, which slants the rain. */
+        var wind = 0f
         var temps: FloatArray? = null
         var wet: BooleanArray? = null
     }
@@ -65,6 +67,8 @@ class Scene constructor(
     val overcast = state.sky >= OVERCAST
     /** Whether the sun or the moon can be seen. */
     val hasDisc = !overcast && !state.skeleton
+    /** How many columns the rain moves to the left per row it falls. */
+    val slant = (.25f + state.wind / 85f).coerceIn(.2f, MAX_SLANT)
     /** Overall brightness. */
     val brightness = if (night) .58f else 1f
     private val ramps = ramps(palette(state))
@@ -264,22 +268,22 @@ class Scene constructor(
     }
 
     private fun sky(n: Int) {
+        val glow = if (night) 1.9f * moonlight() else 1.7f
         for (y in 0..horizon) {
             val v = y / horizon.toFloat()
+            val base = if (overcast) mix(.55f, 3.3f, v * v) else mix(if (night) .35f else 1.75f, if (night) 3.5f else 3.35f, v.toDouble().pow(1.5).toFloat())
+            val dy = (y - sunY).toFloat()
             for (x in 0 until w) {
                 var s: Float
                 if (overcast) {
                     val m = fbm(x / 34f + y / 60f, y / 11f)
-                    s = mix(.55f, 3.3f, v * v) + (m - .5f) * 2.6f * (1 - v * .6f)
+                    s = base + (m - .5f) * 2.6f * (1 - v * .6f)
                     if (state.sky == SNOW || state.sky == OVERCAST) s += .5f
                     if (state.sky == FOG) s = 2.4f + v * 1.3f + (m - .5f)
                 } else {
-                    s = mix(if (night) .35f else 1.75f, if (night) 3.5f else 3.35f, v.toDouble().pow(1.5).toFloat())
                     val dx = (x - sunX).toFloat()
-                    val dy = (y - sunY).toFloat()
                     val d = sqrt(dx * dx + dy * dy) / sunR
-                    s += (if (night) 1.9f * moonlight() else 1.7f) * exp(-(d - 1) / 2.1f)
-                    s = min(s, 4.3f)
+                    s = min(base + glow * exp(-(d - 1) / 2.1f), 4.3f)
                 }
                 tones[y * w + x] = s * brightness
             }
@@ -564,12 +568,14 @@ class Scene constructor(
 
     private fun rain(frame: Int, frames: Int) {
         val phase = frame.toFloat() / frames
-        for (i in 0 until w * ground / 260) {
+        // The more it slants, the farther to the right the drops start: otherwise that corner stays dry
+        val width = w + max(40, round(ground * slant))
+        for (i in 0 until width * ground / 260 * w / (w + 40)) {
             val long = 4 + (hash(i, 101) * 5).toInt()
             val y0 = hash(i, 102) * ground + phase * ground
             val y = round(y0) % ground
-            val x = round(hash(i, 103) * (w + 40)) - round(y * .3f)
-            for (j in 0 until min(long, ground - 4 - y)) put(x - j / 3, y + j, if (i % 3 == 0) 5f else 4f)
+            val x = round(hash(i, 103) * width) - round(y * slant)
+            for (j in 0 until min(long, ground - 4 - y)) put(x - round(j * slant), y + j, if (i % 3 == 0) 5f else 4f)
         }
         val tall = ground - horizon
         if (state.landscape == Landscape.MEADOW || state.landscape == Landscape.DESERT) return
@@ -580,10 +586,9 @@ class Scene constructor(
             val cy = horizon + round(p * tall)
             val rx = (1.5f + age * 2.2f) * (.5f + p)
             val ry = rx * .36f
-            for (g in 0 until 40) {
-                val q = g * PI / 20
-                val y = cy + round(sin(q) * ry).toInt()
-                if (y < ground - 5) put(cx + round(cos(q) * rx).toInt(), y, if (age >= 3) 3f else 4.3f)
+            for (g in RING_X.indices) {
+                val y = cy + round(RING_Y[g] * ry).toInt()
+                if (y < ground - 5) put(cx + round(RING_X[g] * rx).toInt(), y, if (age >= 3) 3f else 4.3f)
             }
         }
     }
@@ -727,6 +732,12 @@ class Scene constructor(
 
         const val FRAMES = 4
 
+        /** That of the rain in a gale. */
+        const val MAX_SLANT = .75f
+        /** The points of a ring of radius 1. */
+        internal val RING_X = DoubleArray(40) { cos(it * PI / 20) }
+        internal val RING_Y = DoubleArray(40) { sin(it * PI / 20) }
+
         // What each pixel is made of: every material has its own 6 tones
         const val SKY = 0
         const val ROCK = 1
@@ -784,7 +795,7 @@ class Scene constructor(
         )
         private val CACHE = arrayOfNulls<Array<IntArray>>(SKIES.size)
         private val MUTED = floatArrayOf(.35f, .55f, .8f, 1.15f, 1.35f)
-        private val BAYER = intArrayOf(0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5)
+        internal val BAYER = intArrayOf(0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5)
         private val BIRDS = arrayOf(intArrayOf(0, 0), intArrayOf(9, 4), intArrayOf(-8, 5), intArrayOf(16, -1))
 
         // {x, y, size} as fractions

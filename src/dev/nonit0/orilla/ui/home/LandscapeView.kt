@@ -30,6 +30,7 @@ class LandscapeView(c: Context, private val listener: Listener) : View(c) {
         /** Moves to the next or the previous screen, and returns its name to read it out. */
         fun onMove(step: Int): String
         fun onAdd()
+        fun onUpdate()
     }
 
     /** The screen on one side: what it is, what it was painted with and, once painted, its first frame. */
@@ -68,7 +69,14 @@ class LandscapeView(c: Context, private val listener: Listener) : View(c) {
         if (on) postOnAnimation(tick)
     }
 
-    fun close() { worker.shutdownNow() }
+    fun close() {
+        removeCallbacks(tick)
+        // Without listeners, because when cancelled it also says that it has arrived at the next screen
+        slide?.removeAllListeners()
+        slide?.cancel()
+        stopTracking()
+        worker.shutdownNow()
+    }
 
     /** Shows [f]; [topPx] is the height of the status bar. */
     fun show(f: Weather.Snapshot, cellPx: Int, topPx: Int, before: Int, after: Int, playing: Boolean) {
@@ -192,7 +200,7 @@ class LandscapeView(c: Context, private val listener: Listener) : View(c) {
                 x0 = e.rawX - offset
                 y0 = e.y
                 dragging = false
-                velocity?.recycle()
+                stopTracking()
                 velocity = VelocityTracker.obtain()
                 track(e)
                 onBars = state.temps != null && y0 > (scene.ground + 2) * cell
@@ -207,16 +215,18 @@ class LandscapeView(c: Context, private val listener: Listener) : View(c) {
                 if (dragging && onBars) listener.onPickMinute(minuteAt(e.x, scene))
                 else if (dragging) { offset = dx.coerceIn(-width.toFloat(), width.toFloat()); invalidate() }
             }
-            MotionEvent.ACTION_CANCEL -> if (offset != 0f) release(0f, 0f)
-            MotionEvent.ACTION_UP -> when {
-                dragging && !onBars -> {
-                    track(e)
-                    velocity?.computeCurrentVelocity(1000)
-                    release(offset, velocity?.xVelocity ?: 0f)
+            MotionEvent.ACTION_CANCEL -> { stopTracking(); if (offset != 0f) release(0f, 0f) }
+            MotionEvent.ACTION_UP -> {
+                track(e)
+                velocity?.computeCurrentVelocity(1000)
+                val speed = velocity?.xVelocity ?: 0f
+                stopTracking()
+                when {
+                    dragging && !onBars -> release(offset, speed)
+                    offset != 0f -> release(0f, 0f)
+                    !dragging && onBars -> { listener.onPickMinute(minuteAt(e.x, scene) / 60 * 60); performClick() }
+                    !dragging && isButton() -> performClick()
                 }
-                offset != 0f -> release(0f, 0f)
-                !dragging && onBars -> { listener.onPickMinute(minuteAt(e.x, scene) / 60 * 60); performClick() }
-                !dragging && state.skeleton -> performClick()
             }
         }
         return true
@@ -230,31 +240,35 @@ class LandscapeView(c: Context, private val listener: Listener) : View(c) {
         x.recycle()
     }
 
+    private fun stopTracking() { velocity?.recycle(); velocity = null }
+
     private fun isPlus() = snapshot?.state?.skeleton == true
+    /** Without a weather to go through, all of it is a button: to add a place or to try the download again. */
+    private fun isButton() = snapshot?.state?.hasData == false
 
     override fun performClick(): Boolean {
-        if (isPlus()) listener.onAdd()
+        if (isPlus()) listener.onAdd() else if (isButton()) listener.onUpdate()
         return super.performClick()
     }
 
     // ---------- with a screen reader or a keyboard it moves hour by hour ----------
     override fun onInitializeAccessibilityNodeInfo(i: AccessibilityNodeInfo) {
         super.onInitializeAccessibilityNodeInfo(i)
-        if (isPlus()) { i.className = "android.widget.Button"; i.addAction(AccessibilityAction.ACTION_CLICK); return }
+        if (isButton()) { i.className = "android.widget.Button"; i.addAction(AccessibilityAction.ACTION_CLICK); return }
         i.className = "android.widget.SeekBar"
         i.addAction(AccessibilityAction.ACTION_SCROLL_FORWARD)
         i.addAction(AccessibilityAction.ACTION_SCROLL_BACKWARD)
     }
 
     override fun performAccessibilityAction(a: Int, b: Bundle?): Boolean = when {
-        a == AccessibilityNodeInfo.ACTION_CLICK && isPlus() -> performClick()
+        a == AccessibilityNodeInfo.ACTION_CLICK && isButton() -> performClick()
         a == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD -> moveHour(1)
         a == AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD -> moveHour(-1)
         else -> super.performAccessibilityAction(a, b)
     }
 
     override fun onKeyDown(k: Int, e: KeyEvent): Boolean = when {
-        isPlus() && (k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_DPAD_CENTER) -> performClick()
+        isButton() && (k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_DPAD_CENTER) -> performClick()
         k == KeyEvent.KEYCODE_DPAD_RIGHT -> moveHour(1)
         k == KeyEvent.KEYCODE_DPAD_LEFT -> moveHour(-1)
         else -> super.onKeyDown(k, e)

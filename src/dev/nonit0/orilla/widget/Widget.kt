@@ -47,6 +47,12 @@ open class Widget : AppWidgetProvider() {
             R.id.f8, R.id.f9, R.id.f10, R.id.f11, R.id.f12, R.id.f13, R.id.f14, R.id.f15,
         )
 
+        private val HOUR_IDS = intArrayOf(
+            R.id.h0, R.id.h1, R.id.h2, R.id.h3, R.id.h4, R.id.h5, R.id.h6, R.id.h7,
+            R.id.h8, R.id.h9, R.id.h10, R.id.h11, R.id.h12, R.id.h13, R.id.h14, R.id.h15,
+            R.id.h16, R.id.h17, R.id.h18, R.id.h19, R.id.h20, R.id.h21, R.id.h22, R.id.h23,
+        )
+
         /** Repaints off the main thread and, if [fetch], downloads new data when it is due. */
         fun runAsync(r: BroadcastReceiver, c: Context, fetch: Boolean) {
             val pending = r.goAsync()
@@ -142,8 +148,7 @@ open class Widget : AppWidgetProvider() {
                 v.setOnClickPendingIntent(R.id.play, tapIntent(c, s, TapReceiver.PLAY))
                 val area = round(height * d * h.barsArea)
                 v.setViewPadding(R.id.play_box, 0, 0, 0, area)
-                for (i in 0 until 24) {
-                    val bar = c.resources.getIdentifier("h$i", "id", c.packageName)
+                for ((i, bar) in HOUR_IDS.withIndex()) {
                     v.setViewPadding(bar, 0, area, 0, 0)
                     v.setContentDescription(bar, Weather.clock(i))
                     v.setOnClickPendingIntent(bar, tapIntent(c, s, i))

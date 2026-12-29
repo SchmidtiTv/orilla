@@ -41,17 +41,19 @@ You can save up to eight places. In the app, swipe the landscape to go from one 
 
 If a storm, snow, rain or strong wind is coming in the next twelve hours, or if the air is bad, the app says so above the hours of the day. “Share the weather” sends it as text to the app you choose.
 
+The rain and cloud cards show what goes with the hour you are looking at: sun up to 33 % of clouds, partly cloudy up to 66 % and cloudy from there; at night, the moon with its phase instead of the sun. Further down, the rain map covers the 200 × 200 km around the place for the next twelve hours, in millimeters (or inches) or in percent; it is downloaded when you tap its button.
+
 The app and the widget follow the phone's language: English, Spanish or German, and English for any other language. On phones set to Catalan, Galician, Basque or Asturian, they are in Spanish.
 
 ## Update
 
-When you open the app and there is a new version, a window appears with a button to update. You can leave it for later or skip that version. Android asks you to confirm the installation and, the first time, to let Orilla install apps. On Android 12 or later it can also install new versions by itself: turn it on in “Places and settings” with “Install them automatically”, and allow Orilla to install apps once. Play Protect may ask to scan a version the first time it sees it; if you decline, the app does not insist and leaves the button there. To find out whether there is a new version it asks GitHub, at most once an hour and only when you open it, or once a day if it installs them by itself; it does not send any of your data. If you have 1.5, you need to install 1.5.1 by hand.
+When you open the app and there is a new version, a window appears with a button to update. You can leave it for later or skip that version. Android asks you to confirm the installation and, the first time, to let Orilla install apps. On Android 12 or later it can also install new versions by itself: turn it on in “Places and settings” with “Install them automatically”, and allow Orilla to install apps once. Play Protect may ask to scan a version the first time it sees it; if you decline, the app does not insist and leaves the button there. To find out whether there is a new version it asks GitHub, at most once an hour and only when you open it, or once a day if it installs them by itself; it does not send any of your data. With “Check on open: off” it only asks when you tap “Check for a new version”. If you have 1.5, you need to install 1.5.1 by hand.
 
 ## Privacy
 
 Orilla has no server of its own, no accounts, no ads and no statistics. The places and the settings are only stored on the phone. This is what goes out to the internet, always over HTTPS:
 
-- To [Open-Meteo](https://open-meteo.com/en/terms): the coordinates of each place, rounded to two decimals (about 1 km), for the forecast and the air. The first time it also uses them for the height of the land around it and the rain of the last year, and sends the name of the place to find out how many people live there. When you search for a city, it sends what you type. The name you give to a place never leaves the phone.
+- To [Open-Meteo](https://open-meteo.com/en/terms): the coordinates of each place, rounded to two decimals (about 1 km), for the forecast and the air. The first time it also uses them for the height of the land around it and the rain of the last year, and sends the name of the place to find out how many people live there. When you load the rain map, it sends a grid of 49 points (7×7, about 200 × 200 km around the place, also rounded to two decimals) for the forecast of the next 12 hours and, the first time for each place, for the height of the land; from then on, it does so again when you open that place and its map is more than 20 minutes old. When you search for a city, it sends what you type. The name you give to a place never leaves the phone.
 - To Android's map service (on most phones, Google's): your approximate location, only if you tap “Use my location” or if that place moves with you, to find out what the place is called.
 - To GitHub: the question of whether there is a new version, and its download.
 
@@ -63,7 +65,7 @@ As with any connection, those services see the IP address of the phone.
 - `./build.sh` creates a signed `build/orilla.apk` (it uses the SDK from `ANDROID_HOME`, `local.properties` or `~/Android/Sdk`).
 - The code is in `src/dev/nonit0/orilla`, organized by package: `scene` (the lake, what all landscapes share and the small drawings), `landscape` (the other four landscapes, one per file), `weather` (downloads and reads the data), `places` (the saved places), `widget`, `update` (the half-hourly job and new versions) and `ui` (the screens, in Compose: `home`, the main one; `settings`; and `parts`, the shared buttons and frames).
 - The texts are in `res/values/strings.xml` (English), `res/values-es/strings.xml` (Spanish) and `res/values-de/strings.xml` (German); the build copies the Spanish ones for Catalan, Galician, Basque and Asturian. Library versions are in `gradle/libs.versions.toml`.
-- `scene` and `landscape` do not depend on Android. `./gradlew landscapes` draws all the landscapes in `build/landscapes.png`; `skies` draws every sky and `sprites` the small drawings, all without an emulator. `./gradlew assets` redraws the icon and the previews in the widget picker.
+- `scene` and `landscape` do not depend on Android. `./gradlew landscapes` draws all the landscapes in `build/landscapes.png`; `skies` draws every sky, `rainMap` a made-up rain map and `sprites` the small drawings, all without an emulator. `./gradlew assets` redraws the icon and the previews in the widget picker.
 - To publish: raise `versionCode` and `versionName`, and create a `vX.Y` release with the file `orilla.apk`. The app reads the number from the tag.
 - `clave.jks` and `clave.pass` do not go in the repo. Without them the installed app cannot be updated, so keep them safe.
 
@@ -71,4 +73,4 @@ As with any connection, those services see the IP address of the phone.
 
 [MIT](LICENSE): you can use, change and share the code, also in another project, as long as you keep the notice with the name of Nonit0. The font is Soft Type and goes separately, under the OFL license (`LICENCIA-FUENTE.txt`).
 
-The alerts, renaming the places, sharing the weather and several checks when updating come from the ideas of [Javi-Quevedo](https://github.com/Javi-Quevedo) in [PR #1](https://github.com/Nonit0/orilla/pull/1) of the original project.
+The alerts, renaming the places, sharing the weather and several checks when updating come from the ideas of [Javi-Quevedo](https://github.com/Javi-Quevedo) in [PR #1](https://github.com/Nonit0/orilla/pull/1) of the original project. The rain and cloud cards, the rain map and the speed improvements of 2.3 are also theirs ([#5](https://github.com/Nonit0/orilla/pull/5), [#6](https://github.com/Nonit0/orilla/pull/6) and [#7](https://github.com/Nonit0/orilla/pull/7)).

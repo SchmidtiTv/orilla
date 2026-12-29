@@ -25,9 +25,11 @@ import dev.nonit0.orilla.ui.home.HomeActions
 import dev.nonit0.orilla.ui.home.HomeScreen
 import dev.nonit0.orilla.ui.home.LandscapeView
 import dev.nonit0.orilla.ui.home.PLAYBACK
+import dev.nonit0.orilla.ui.home.RainMapState
 import dev.nonit0.orilla.ui.home.Release
 import dev.nonit0.orilla.ui.home.shareText
 import dev.nonit0.orilla.update.AppUpdater
+import dev.nonit0.orilla.weather.RainGrid
 import dev.nonit0.orilla.weather.Weather
 import dev.nonit0.orilla.widget.Widget
 import java.io.IOException
@@ -50,6 +52,11 @@ class MainActivity : ComponentActivity(), HomeActions {
     private var minute = -1
     /** Place being downloaded, or -1. */
     private var fetching by mutableIntStateOf(-1)
+    /** The rain map, the place it is for (-1 when it has to be read again) and the place whose map is being downloaded, or -1. */
+    private var rain by mutableStateOf<RainGrid?>(null)
+    private var rainPlace = -1
+    private var fetchingRain by mutableIntStateOf(-1)
+    private var rainFailed by mutableStateOf(false)
     private var playing = false
     private var playback: Job? = null
 
@@ -75,7 +82,7 @@ class MainActivity : ComponentActivity(), HomeActions {
         place = Places.viewed(this)
         forecast = Weather.forecast(this, place)
         refresh()
-        setContent { home?.let { HomeScreen(it, fetching == place, release, askToUpdate, scroll, this) } }
+        setContent { home?.let { HomeScreen(it, RainMapState(rain, fetchingRain == place, rainFailed), fetching == place, release, askToUpdate, scroll, this) } }
     }
 
     private fun readIntent(i: Intent) {
@@ -108,6 +115,7 @@ class MainActivity : ComponentActivity(), HomeActions {
         if (!roomForMore()) onPlus = false
         if (place != Places.viewed(this)) { place = Places.viewed(this); startOver() }
         forecast = Weather.forecast(this, place)
+        rainPlace = -1
         refresh()
         update(10 * Weather.MINUTE)
         followDevice()
@@ -149,6 +157,7 @@ class MainActivity : ComponentActivity(), HomeActions {
 
     /** Works out again what the screen shows. */
     private fun refresh(failed: Boolean = false) {
+        if (rainPlace != place) readRain()
         val now = System.currentTimeMillis()
         val o = forecast
         val today = today(now)
@@ -187,6 +196,33 @@ class MainActivity : ComponentActivity(), HomeActions {
         }
     }
 
+    /** Reads the saved rain map, if there is one; if it is old, asks for another. */
+    private fun readRain() {
+        val mine = place
+        if (rainPlace >= 0) rain = null     // that of another place
+        rainPlace = mine
+        lifecycleScope.launch {
+            val saved = withContext(Dispatchers.IO) { RainGrid.saved(applicationContext, mine) }
+            if (rainPlace != mine) return@launch
+            rain = saved
+            rainFailed = false
+            if (saved != null && RainGrid.isStale(applicationContext, mine)) onLoadMap()
+        }
+    }
+
+    override fun onLoadMap() {
+        if (fetchingRain == place) return
+        val mine = place
+        fetchingRain = mine
+        lifecycleScope.launch {
+            val fetched = withContext(Dispatchers.IO) { if (RainGrid.update(applicationContext, mine)) RainGrid.saved(applicationContext, mine) else null }
+            if (fetchingRain == mine) fetchingRain = -1
+            if (place != mine) return@launch
+            rainFailed = fetched == null
+            if (fetched != null) rain = fetched
+        }
+    }
+
     /** If the place that follows the phone changes, starts again with the new one. */
     private fun followDevice() = lifecycleScope.launch {
         if (!withContext(Dispatchers.IO) { Places.followDevice(applicationContext) }) return@launch
@@ -195,6 +231,8 @@ class MainActivity : ComponentActivity(), HomeActions {
         day = -1
         minute = -1
         fetching = -1
+        rainPlace = -1
+        fetchingRain = -1
         refresh()
         update(0)
     }

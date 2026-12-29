@@ -35,7 +35,7 @@ object Weather {
     const val HOUR = 60 * MINUTE
 
     /** Goes up when the download brings new fields, so old incomplete data is not used. */
-    private const val SCHEMA = 3
+    private const val SCHEMA = 4
 
     /** The answers of Open-Meteo do not reach 100 KB. */
     private const val MAX_BYTES = 2 shl 20
@@ -82,7 +82,8 @@ object Weather {
         prefs(c, s).edit().putString("lugar", name)
             .putString("lat", twoDecimals(lat))
             .putString("lon", twoDecimals(lon))
-            .remove("apodo").remove("datos").remove("paraje").remove("aire").remove("bajado").remove("elegida").commit()
+            .remove("apodo").remove("datos").remove("paraje").remove("aire").remove("bajado").remove("elegida").remove("elegidaEn")
+            .remove("mapa").remove("mapaEn").remove("relieve").commit()
     }
 
     private fun twoDecimals(g: Double): String = "%.2f".format(Locale.ROOT, g)
@@ -126,9 +127,9 @@ object Weather {
         try {
             val t = fetch(
                 "https://api.open-meteo.com/v1/forecast?" + where +
-                    "&current=temperature_2m,weather_code&hourly=temperature_2m,weather_code,apparent_temperature,relative_humidity_2m," +
-                    "dew_point_2m,precipitation_probability,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,visibility,uv_index" +
-                    "&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max" +
+                    "&current=temperature_2m,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code,apparent_temperature,relative_humidity_2m," +
+                    "dew_point_2m,precipitation_probability,precipitation,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,visibility,uv_index" +
+                    "&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max,precipitation_sum" +
                     "&timezone=auto&timeformat=unixtime&past_days=1&forecast_days=8"
             )
             JSONObject(t).getJSONObject("hourly").getJSONArray("temperature_2m").getDouble(0)
@@ -236,6 +237,10 @@ object Weather {
         val lat = p.lat().toDouble()
         val lon = p.lon().toDouble()
         val fetchedAt = p.getLong("bajado", 0)
+        /** When each day starts and, at the end, when the last one ends. */
+        private val starts: LongArray
+        /** Reused, because making one for every hour that is looked up is slow. Only inside [at]. */
+        private val calendar: Calendar
         /** For each day, the position of each of its 24 hours in the list; null if the day has no data. */
         private val slots: Array<IntArray?>
 
@@ -248,43 +253,46 @@ object Weather {
             hourTimes = hourly.getJSONArray("time")
             dayTimes = daily.getJSONArray("time")
             air = try { JSONObject(p.text("aire", "")).getJSONObject("hourly") } catch (e: JSONException) { null }
-            slots = Array(dayTimes.length()) { findSlots(it) }
+            calendar = Calendar.getInstance(zone)
+            val days = LongArray(dayTimes.length()) { dayTimes.optLong(it) * 1000 }
+            starts = if (days.isEmpty()) days else days + at(days.last()) { add(Calendar.DAY_OF_MONTH, 1); timeInMillis }
+            slots = findSlots()
         }
 
         /** Hours are looked up by their clock time, so daylight saving changes do not shift the bars. */
-        private fun findSlots(d: Int): IntArray? {
-            val r = IntArray(24) { -1 }
-            val cal = Calendar.getInstance(zone)
+        private fun findSlots(): Array<IntArray?> {
+            val found = arrayOfNulls<IntArray>(dayCount())
+            var d = 0
             for (i in 0 until hourTimes.length()) {
                 val ms = hourTimes.getLong(i) * 1000
-                if (ms < startOf(d) || ms >= startOf(d + 1) || value("temperature_2m", i).isNaN() || value("weather_code", i).isNaN()) continue
-                cal.timeInMillis = ms
-                r[cal.get(Calendar.HOUR_OF_DAY)] = i
+                while (d < found.size && ms >= starts[d + 1]) d++
+                if (d == found.size) break
+                if (ms < starts[d] || value("temperature_2m", i).isNaN() || value("weather_code", i).isNaN()) continue
+                val r = found[d] ?: IntArray(24) { -1 }.also { found[d] = it }
+                r[hour(ms)] = i
             }
-            for (i in 1 until 24) if (r[i] < 0) r[i] = r[i - 1]
-            for (i in 22 downTo 0) if (r[i] < 0) r[i] = r[i + 1]
-            return if (r[0] < 0) null else r
+            for (r in found) if (r != null) {
+                for (i in 1 until 24) if (r[i] < 0) r[i] = r[i - 1]
+                for (i in 22 downTo 0) if (r[i] < 0) r[i] = r[i + 1]
+            }
+            return found
         }
 
-        private fun at(ms: Long): Calendar = Calendar.getInstance(zone).apply { timeInMillis = ms }
+        private inline fun <T> at(ms: Long, read: Calendar.() -> T): T = synchronized(calendar) { calendar.timeInMillis = ms; calendar.read() }
 
         fun dayCount(): Int = dayTimes.length()
         fun isValid(d: Int): Boolean = d >= 0 && d < slots.size && slots[d] != null
 
-        fun startOf(d: Int): Long {
-            val c = at(dayTimes.optLong(min(d, dayTimes.length() - 1)) * 1000)
-            if (d >= dayTimes.length()) c.add(Calendar.DAY_OF_MONTH, 1)
-            return c.timeInMillis
-        }
+        fun startOf(d: Int): Long = starts[d.coerceIn(starts.indices)]
 
         /** Day of the list that an instant belongs to, or -1 if the forecast does not cover it. */
         fun day(ms: Long): Int {
-            for (d in 0 until dayCount()) if (ms >= startOf(d) && ms < startOf(d + 1)) return if (isValid(d)) d else -1
+            for (d in 0 until dayCount()) if (ms >= starts[d] && ms < starts[d + 1]) return if (isValid(d)) d else -1
             return -1
         }
 
-        fun hour(ms: Long): Int = at(ms).get(Calendar.HOUR_OF_DAY)
-        fun minute(ms: Long): Int = at(ms).let { it.get(Calendar.HOUR_OF_DAY) * 60 + it.get(Calendar.MINUTE) }
+        fun hour(ms: Long): Int = at(ms) { get(Calendar.HOUR_OF_DAY) }
+        fun minute(ms: Long): Int = at(ms) { get(Calendar.HOUR_OF_DAY) * 60 + get(Calendar.MINUTE) }
 
         /** Position in the hourly list. Only for days that are valid. */
         fun slot(d: Int, h: Int): Int = checkNotNull(slots[d]) { "no data for day $d" }[h]
@@ -359,6 +367,14 @@ object Weather {
             near -> "${Math.round(v * 1000)} " + r.getString(R.string.m)
             else -> "${Math.round(v)} " + r.getString(R.string.km)
         }
+    }
+
+    /** What the rain is measured in. */
+    fun rainUnit(r: Resources): String = r.getString(if (miles) R.string.inches else R.string.mm)
+
+    fun rainAmount(r: Resources, mm: Double): String {
+        val number = if (miles) "%.2f".format(Locale.ROOT, mm / 25.4) else if (mm < 10) "%.1f".format(Locale.ROOT, mm) else "${Math.round(mm)}"
+        return number.replace(".", r.getString(R.string.decimal_mark)) + " " + rainUnit(r)
     }
 
     // And with the time: every one that is shown is written here
@@ -443,7 +459,7 @@ object Weather {
         f.placeName = placeName(c, placeId)
         val e = f.state
         e.landscape = landscape(c, placeId)
-        e.tropical = abs(latitude(c, placeId)) < 30
+        e.tropical = abs(o?.lat ?: latitude(c, placeId)) < 30
         if (o == null || !o.isValid(day)) {
             // No data: landscape based on the phone's clock, and a notice
             e.hasData = false
@@ -468,12 +484,15 @@ object Weather {
         var code = o.value("weather_code", i).toInt()
         var degrees = o.value("temperature_2m", i)
         val next = o.value("temperature_2m", i + 1)
+        var wind = o.value("wind_speed_10m", i)
         if (!next.isNaN()) degrees += (next - degrees) * (minute % 60) / 60.0
         val current = o.current
         if (present && current != null && abs(now - current.optLong("time") * 1000) < HOUR) {
             degrees = current.optDouble("temperature_2m", degrees)
             code = current.optInt("weather_code", code)
+            wind = current.optDouble("wind_speed_10m", wind)
         }
+        if (!wind.isNaN()) e.wind = wind.toFloat()
         e.degrees = degrees(degrees).toInt()
         e.sky = Scene.skyOf(code)
         e.phase = Astronomy.phase(instant)

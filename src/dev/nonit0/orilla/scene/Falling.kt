@@ -1,8 +1,7 @@
 package dev.nonit0.orilla.scene
 
 import java.lang.Math.round
-import kotlin.math.PI
-import kotlin.math.cos
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 import dev.nonit0.orilla.landscape.Landscape
@@ -15,14 +14,17 @@ object Falling {
     /** Gets each cell to paint; the bright ones stand out. */
     fun interface Cells { fun add(x: Int, y: Int, bright: Boolean) }
 
-    fun rain(s: Scene, seconds: Double, amount: Float, to: Cells) {
-        val drops = s.w * s.ground / 260
+    /** [slant] is that of the scene, or on its way to it: here it can change without the drops jumping. */
+    fun rain(s: Scene, seconds: Double, amount: Float, slant: Float, to: Cells) {
+        // Wide enough for any slant, so that the drops keep their place when the wind changes
+        val width = s.w + max(80, round(s.ground * Scene.MAX_SLANT))
+        val drops = width * s.ground / 260 * s.w / (s.w + 80)
         for (i in 0 until round(drops * amount)) {
             val long = 4 + (Scene.hash(i, 101) * 5).toInt()
             val speed = .8 + .35 * Scene.hash(i, 104)       // heights of the scene per second
             val y = ((Scene.hash(i, 102) + seconds * speed) % 1 * s.ground).toInt()
-            val x = round(Scene.hash(i, 103) * (s.w + 80)) - round(y * .3f)
-            for (j in 0 until min(long, s.ground - 4 - y)) to.add(x - j / 3, y + j, i % 3 == 0)
+            val x = round(Scene.hash(i, 103) * width) - round(y * slant)
+            for (j in 0 until min(long, s.ground - 4 - y)) to.add(x - round(j * slant), y + j, i % 3 == 0)
         }
         if (s.state.landscape == Landscape.MEADOW || s.state.landscape == Landscape.DESERT) return
         for (i in 0 until round(16 * amount)) ripple(s, i, seconds / 1.4 + Scene.hash(i, 113), to)
@@ -36,10 +38,9 @@ object Falling {
         val cx = round(Scene.hash(i + turn * 16, 112) * s.w)
         val cy = s.horizon + round(p * (s.ground - s.horizon))
         val rx = (1.5f + age * 2.2f) * (.5f + p)
-        for (g in 0 until 40) {
-            val q = g * PI / 20
-            val y = cy + round(sin(q) * rx * .36f).toInt()
-            if (y < s.ground - 5) to.add(cx + round(cos(q) * rx).toInt(), y, false)
+        for (g in Scene.RING_X.indices) {
+            val y = cy + round(Scene.RING_Y[g] * rx * .36f).toInt()
+            if (y < s.ground - 5) to.add(cx + round(Scene.RING_X[g] * rx).toInt(), y, false)
         }
     }
 

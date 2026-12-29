@@ -103,7 +103,7 @@ class AppUpdater : BroadcastReceiver() {
 
         fun canAutoInstall(): Boolean = Build.VERSION.SDK_INT >= 31
         fun hasPermission(c: Context): Boolean = c.packageManager.canRequestPackageInstalls()
-        fun wantsAuto(c: Context): Boolean = canAutoInstall() && prefs(c).getBoolean("sola", false)
+        fun wantsAuto(c: Context): Boolean = canAutoInstall() && checksOnOpen(c) && prefs(c).getBoolean("sola", false)
         fun isAuto(c: Context): Boolean = wantsAuto(c) && hasPermission(c)
 
         /** Whether to show the dialog when the app opens. If it is going to install itself there is no need to bother anyone. */
@@ -115,8 +115,13 @@ class AppUpdater : BroadcastReceiver() {
 
         fun mute(c: Context) { prefs(c).edit().putString("callada", available(c)).commit() }
 
+        /** Whether the app may look for new versions without being asked. */
+        fun checksOnOpen(c: Context): Boolean = prefs(c).getBoolean("auto", true)
+        fun setChecksOnOpen(c: Context, on: Boolean) { prefs(c).edit().putBoolean("auto", on).commit() }
+
         /** When the app opens, it checks at most once an hour. */
         fun shouldCheck(c: Context): Boolean {
+            if (!checksOnOpen(c)) return false
             val age = System.currentTimeMillis() - prefs(c).getLong("mirado", 0)
             return age < 0 || age > Weather.HOUR
         }

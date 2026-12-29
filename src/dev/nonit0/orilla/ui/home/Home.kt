@@ -38,7 +38,8 @@ interface HomeActions : LandscapeView.Listener {
     fun onNow()
     fun onPlay()
     fun onPickDay(day: Int)
-    fun onUpdate()
+    /** Downloads the rain map. */
+    fun onLoadMap()
     fun onOpenSettings()
     /** Sends what is showing, as text, to another app. */
     fun onShare()

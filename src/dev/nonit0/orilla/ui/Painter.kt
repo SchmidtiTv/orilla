@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
+import android.graphics.Rect
 import android.graphics.Typeface
 import android.os.Build
 import android.text.TextPaint
@@ -64,16 +65,15 @@ object Painter {
         val w = scene.w * s
         val h = scene.h * s
         val rounded = Build.VERSION.SDK_INT < 31
-        val row = IntArray(w * s)
+        val small = Bitmap.createBitmap(scene.w, scene.h, Bitmap.Config.ARGB_8888)
+        val whole = Rect(0, 0, w, h)
+        val cells = Paint().apply { isFilterBitmap = false; isDither = false }
         val sheets = Array(frames) { n ->
             val px = scene.paint(n, frames)
             val b = Bitmap.createBitmap(w, h, if (rounded) Bitmap.Config.ARGB_8888 else Bitmap.Config.RGB_565)
-            for (y in 0 until scene.h) {
-                for (x in 0 until w) row[x] = px[y * scene.w + x / s]
-                for (j in 1 until s) row.copyInto(row, j * w, 0, w)
-                b.setPixels(row, 0, w, 0, y * s, w, s)
-            }
+            small.setPixels(px, 0, scene.w, 0, 0, scene.w, scene.h)
             val cv = Canvas(b)
+            cv.drawBitmap(small, null, whole, cells)
             drawTexts(c, cv, scene, f, s, h)
             val tone = if (f.state.landscape == Landscape.CITY && !scene.night) 0 else 4     // dark on the light sidewalk
             if (scene.hasBars && f.state.temps != null)
@@ -81,6 +81,7 @@ object Painter {
             if (rounded) roundCorners(cv, w, h, 24 * dp)
             b
         }
+        small.recycle()
         return Sheet(
             frames = sheets,
             hasBars = scene.hasBars,

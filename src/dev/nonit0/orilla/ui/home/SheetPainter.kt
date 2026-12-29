@@ -36,6 +36,8 @@ internal class SheetPainter(private val context: Context) {
     // How much is falling right now, from 0 to 1
     private var rain = 0f
     private var snow = 0f
+    /** Slant of the rain, which follows the wind. */
+    private var slant = 0f
     private var lastDraw = 0L
     private val disc = SkyDisc()
 
@@ -72,6 +74,7 @@ internal class SheetPainter(private val context: Context) {
         beforeSheet = null
         rain = if (next?.raining == true) 1f else 0f
         snow = if (next?.snowing == true) 1f else 0f
+        slant = next?.scene?.slant ?: 0f
     }
 
     /** How often it has to be drawn, in ms: at every chance while something changes, and slower the rest of the time to save battery. */
@@ -81,7 +84,7 @@ internal class SheetPainter(private val context: Context) {
             before != null || playing || disc.moving(s) || rain != (if (s.raining) 1f else 0f) || snow != (if (s.snowing) 1f else 0f) -> 0
             s.raining -> 10     // 60 a second: on a 120 Hz screen, every other chance
             s.snowing -> 33
-            Landscape.movers(s.scene, 0.0).isNotEmpty() -> 90
+            Landscape.hasMovers(s.scene) -> 90
             else -> 420
         }
     }
@@ -95,15 +98,16 @@ internal class SheetPainter(private val context: Context) {
         lastDraw = now
         rain = toward(rain, s.raining, change)
         snow = toward(snow, s.snowing, change)
+        slant += (s.scene.slant - slant) * change     // gently: when it changes, every drop on the screen moves
         disc.move(s, ms, change)
         if (progress() >= 1) { before = null; frontBefore = null; beforeSheet = null }
-        draw(c, s, cell, rain, snow)
+        draw(c, s, cell, rain, snow, slant)
     }
 
     /** One of the sides, which comes in while swiping. */
-    fun drawSide(c: Canvas, s: Sheet, cell: Int) = draw(c, s, cell, if (s.raining) 1f else 0f, if (s.snowing) 1f else 0f, side = true)
+    fun drawSide(c: Canvas, s: Sheet, cell: Int) = draw(c, s, cell, if (s.raining) 1f else 0f, if (s.snowing) 1f else 0f, s.scene.slant, side = true)
 
-    private fun draw(c: Canvas, s: Sheet, cell: Int, rain: Float, snow: Float, side: Boolean = false) {
+    private fun draw(c: Canvas, s: Sheet, cell: Int, rain: Float, snow: Float, slant: Float, side: Boolean = false) {
         val e = s.scene
         val old = if (side) null else beforeSheet
         val seconds = SystemClock.uptimeMillis() / 1000.0
@@ -118,7 +122,7 @@ internal class SheetPainter(private val context: Context) {
         }
         val o = overlay(e, side)
         if (old == null) for (v in Landscape.movers(e, seconds)) o.stamp(v, e.pal)
-        if (rain > 0) Falling.rain(e, seconds, rain, o)
+        if (rain > 0) Falling.rain(e, seconds, rain, slant, o)
         if (snow > 0) Falling.snow(e, seconds, snow, o)
         o.bitmap()?.let { paste(c, it, cell) }
         if (!side) disc.outline(c, s, cell)

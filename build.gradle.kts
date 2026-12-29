@@ -70,4 +70,5 @@ fun drawingTool(name: String, what: String, main: String, output: String) = task
 drawingTool("assets", "Redraws the icon and the previews of the widget picker.", "Assets", "res/drawable")
 drawingTool("skies", "Draws the lake under every sky.", "Skies", "build/skies.png")
 drawingTool("landscapes", "Draws all the landscapes.", "Landscapes", "build/landscapes.png")
+drawingTool("rainMap", "Draws a made-up rain map, in millimeters and in percent.", "RainMaps", "build/rain-map.png")
 drawingTool("sprites", "Draws all the small drawings.", "SpriteSheet", "build/sprites.png")

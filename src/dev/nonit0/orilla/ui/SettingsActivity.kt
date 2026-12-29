@@ -207,7 +207,7 @@ class SettingsActivity : ComponentActivity(), SettingsActions {
         val m = AppWidgetManager.getInstance(this)
         // Android adds the widget number to this intent, so it has to be mutable
         val placed = PendingIntent.getBroadcast(
-            this, place * 100 + 97 + state.size, Intent(this, TapReceiver::class.java).putExtra("place", place).putExtra("hour", TapReceiver.PLACED),
+            this, 200_000 + place * 4 + state.size, Intent(this, TapReceiver::class.java).putExtra("place", place).putExtra("hour", TapReceiver.PLACED),
             PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0,
         )
         state.cannotPin = !m.isRequestPinAppWidgetSupported || !m.requestPinAppWidget(ComponentName(this, Widget.SIZES[state.size]), null, placed)
@@ -219,9 +219,15 @@ class SettingsActivity : ComponentActivity(), SettingsActions {
 
     // ---------- versions ----------
     private fun readVersions(note: String = "") = Versions(
-        AppUpdater.installed(this), AppUpdater.available(this), AppUpdater.canAutoInstall(), AppUpdater.wantsAuto(this), AppUpdater.isAuto(this),
+        AppUpdater.installed(this), AppUpdater.available(this), AppUpdater.checksOnOpen(this), AppUpdater.canAutoInstall(), AppUpdater.wantsAuto(this), AppUpdater.isAuto(this),
         AppUpdater.error.ifEmpty { note },
     )
+
+    override fun onToggleCheck() {
+        AppUpdater.setChecksOnOpen(this, !AppUpdater.checksOnOpen(this))
+        UpdateJob.scheduleVersionCheck(this)
+        state.versions = readVersions()
+    }
 
     override fun onToggleAuto() {
         val wants = !AppUpdater.isAuto(this)

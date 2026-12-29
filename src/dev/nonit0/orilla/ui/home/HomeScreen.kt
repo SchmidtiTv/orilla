@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import dev.nonit0.orilla.R
 import dev.nonit0.orilla.scene.Drawings
+import dev.nonit0.orilla.scene.Scene
 import dev.nonit0.orilla.ui.parts.PixelButton
 import dev.nonit0.orilla.ui.parts.PixelText
 import dev.nonit0.orilla.ui.parts.PixelTheme
@@ -50,7 +51,7 @@ import kotlinx.coroutines.launch
 
 /** The landscape on top, explored with a finger, and below it the data for the selected hour. In landscape orientation, side by side. */
 @Composable
-fun HomeScreen(home: Home, updating: Boolean, release: Release?, askToUpdate: Boolean, scroll: ScrollState, actions: HomeActions) {
+fun HomeScreen(home: Home, map: RainMapState, updating: Boolean, release: Release?, askToUpdate: Boolean, scroll: ScrollState, actions: HomeActions) {
     val metrics = LocalResources.current.displayMetrics
     val wide = metrics.widthPixels > metrics.heightPixels || metrics.widthPixels / metrics.density >= 700
     val column = if (wide) metrics.widthPixels * 9 / 20 else metrics.widthPixels
@@ -64,7 +65,7 @@ fun HomeScreen(home: Home, updating: Boolean, release: Release?, askToUpdate: Bo
             if (wide) Row {
                 Scenery(home, top, actions, Modifier.weight(9f).fillMaxHeight())
                 Sections(
-                    home, updating, release, scroll, actions,
+                    home, map, updating, release, scroll, actions,
                     Modifier.weight(11f).fillMaxHeight().verticalScroll(scroll)
                         .padding(top = 8.dp + bars.calculateTopPadding(), end = bars.calculateEndPadding(LocalLayoutDirection.current), bottom = bottom),
                 )
@@ -73,7 +74,7 @@ fun HomeScreen(home: Home, updating: Boolean, release: Release?, askToUpdate: Bo
                 val sceneryHeight = round(metrics.heightPixels * .6f)
                 Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
                     Scenery(home, top, actions, Modifier.fillMaxWidth().height(with(density) { sceneryHeight.toDp() }))
-                    Sections(home, updating, release, scroll, actions, Modifier.fillMaxWidth().padding(top = 8.dp, bottom = bottom))
+                    Sections(home, map, updating, release, scroll, actions, Modifier.fillMaxWidth().padding(top = 8.dp, bottom = bottom))
                 }
                 // Keeps the texts from going under the status bar
                 val veiled by remember(sceneryHeight, top) { derivedStateOf { scroll.value > sceneryHeight - top } }
@@ -85,7 +86,7 @@ fun HomeScreen(home: Home, updating: Boolean, release: Release?, askToUpdate: Bo
 }
 
 @Composable
-private fun Sections(home: Home, updating: Boolean, release: Release?, scroll: ScrollState, actions: HomeActions, modifier: Modifier) = Column(modifier) {
+private fun Sections(home: Home, map: RainMapState, updating: Boolean, release: Release?, scroll: ScrollState, actions: HomeActions, modifier: Modifier) = Column(modifier) {
     val scope = rememberCoroutineScope()
     val side = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
     if (release != null) ReleaseBanner(release, actions, side.padding(top = 8.dp))
@@ -99,6 +100,7 @@ private fun Sections(home: Home, updating: Boolean, release: Release?, scroll: S
         Week(o, home.day, home.today, { actions.onPickDay(it); scope.launch { scroll.animateScrollTo(0) } }, side.padding(top = 28.dp))
         SunAndMoon(o, home.day, if (home.minute < 0) o.minute(home.now) else home.minute, side.padding(top = 28.dp))
         Air(o, home.day, home.hour, side.padding(top = 28.dp))
+        RainMapBoard(map, o.zone, Scene.palette(home.snapshot.state), actions::onLoadMap, side.padding(top = 28.dp))
     } else if (!home.onPlus) PixelText(
         stringResource(R.string.no_data),
         20, Tone.LIGHT, side.padding(top = 12.dp),

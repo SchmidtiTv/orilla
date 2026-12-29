@@ -22,6 +22,8 @@
   <string name="km" translatable="false">km</string>
   <string name="m" translatable="false">m</string>
   <string name="mi" translatable="false">mi</string>
+  <string name="mm" translatable="false">mm</string>
+  <string name="inches" translatable="false">in</string>
   <string name="kilometers">Kilometers</string>
   <string name="miles">Miles</string>
   <string name="clock_24">24-hour clock</string>
@@ -195,6 +197,34 @@
   <string name="visibility_haze">A bit of haze</string>
   <string name="visibility_poor">Poor visibility</string>
   <string name="visibility_fog">Thick fog</string>
+  <string name="rain_value">Rain %1$s</string>
+  <string name="rain_no_amount">Rain: no amount</string>
+  <string name="rain_day">Day: %1$s</string>
+  <string name="clouds">Clouds</string>
+  <string name="clouds_none">Clear sky</string>
+  <string name="clouds_few">A few clouds</string>
+
+  <!-- Rain map -->
+  <string name="rain_map">Rain map</string>
+  <string name="map_about">Around 200 × 200 km with the forecast for the next 12 hours.</string>
+  <string name="map_spoken">Rain map of the area. Tap it or drag sideways to change the hour.</string>
+  <string name="map_status">%1$s · Here %2$s · Max. in 100 km: %3$s</string>
+  <string name="map_no_data">no data</string>
+  <string name="map_relief">%1$s · Real relief</string>
+  <string name="map_expired">The saved map is from %1$s, %2$s, and has expired. Refresh it when you are online.</string>
+  <string name="map_failed">Could not download the map. Check your connection.</string>
+  <string name="map_light">light</string>
+  <string name="map_moderate">moderate</string>
+  <string name="map_heavy">heavy</string>
+  <string name="map_possible">possible</string>
+  <string name="map_likely">likely</string>
+  <string name="map_certain">near certain</string>
+  <string name="map_play">Play %1$s h</string>
+  <string name="map_pause">Pause</string>
+  <string name="map_unit">Show amount or chance: %1$s</string>
+  <string name="map_load">Load rain map</string>
+  <string name="map_refresh">Refresh map</string>
+  <string name="map_loading">Loading map…</string>
 
   <!-- New versions of the app -->
   <string name="release_banner">There is a new version of Orilla, %1$s.</string>
@@ -213,6 +243,9 @@
   <string name="versions">New versions</string>
   <string name="version_current">You have %1$s.</string>
   <string name="version_new">You have %1$s and there is a new one, %2$s.</string>
+  <string name="check_on_open">Check on open: on</string>
+  <string name="no_check_on_open">Check on open: off</string>
+  <string name="check_off">Automatic checks are off.</string>
   <string name="auto_on">Orilla checks once a day and installs new ones by itself while you are not using it.</string>
   <string name="auto_pending">To install them by itself, Orilla still needs permission to install apps.</string>
   <string name="auto_offer">Orilla can install new ones by itself. Android will ask you once to let it install apps.</string>

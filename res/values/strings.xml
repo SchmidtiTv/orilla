@@ -227,6 +227,8 @@
   <string name="map_loading">Loading map…</string>
 
   <!-- New versions of the app -->
+  <!-- What follows the number in the tag of its releases; the original edition has its own -->
+  <string name="release_suffix" translatable="false"></string>
   <string name="release_banner">There is a new version of Weather, %1$s.</string>
   <string name="release_title">Weather update available</string>
   <string name="release_text">Version %1$s is out and you have %2$s. Your places and widgets stay as they are.</string>

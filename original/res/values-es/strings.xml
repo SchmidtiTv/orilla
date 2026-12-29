@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What changes in the edition with the original name and icon -->
+<resources>
+  <string name="release_banner">Hay una versión nueva de Orilla, la %1$s.</string>
+  <string name="release_title">Hay una Orilla nueva</string>
+  <string name="release_not_signed">El archivo no lleva la firma de Orilla. No lo instalo.</string>
+  <string name="auto_on">Orilla mira una vez al día si hay otra y la instala sola cuando no la estás usando.</string>
+  <string name="auto_pending">Para que se instale sola, falta que dejes a Orilla instalar apps.</string>
+  <string name="auto_offer">Orilla puede instalar las nuevas sola. Android te pedirá una vez que la dejes instalar apps.</string>
+  <string name="widget_by_hand">Tu pantalla de inicio no deja ponerlo desde aquí. Mantén pulsado un hueco, entra en Widgets y busca Orilla.</string>
+</resources>

@@ -156,7 +156,7 @@ class AppUpdater : BroadcastReceiver() {
             val f = File(c.cacheDir, "nueva.apk")
             var delivered = false
             try {
-                download("$REPO/download/v$v/orilla.apk", f)
+                download("$REPO/download/v$v${c.getString(R.string.release_suffix)}/orilla.apk", f)
                 verify(c, f)
 
                 val installer = c.packageManager.packageInstaller

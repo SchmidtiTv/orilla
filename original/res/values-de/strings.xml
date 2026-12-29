@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What changes in the edition with the original name and icon -->
+<resources>
+  <string name="app">Orilla</string>
+  <string name="widget_small">Orilla 2×2</string>
+  <string name="widget_wide">Orilla 4×2</string>
+  <string name="widget_large">Orilla 4×4</string>
+  <string name="release_banner">Es gibt eine neue Version von Orilla: %1$s.</string>
+  <string name="release_title">Es gibt ein neues Orilla</string>
+  <string name="release_not_signed">Die Datei ist nicht von Orilla signiert. Sie wird nicht installiert.</string>
+  <string name="auto_on">Orilla sucht einmal am Tag nach neuen Versionen und installiert sie selbst, während du es nicht benutzt.</string>
+  <string name="auto_pending">Damit Orilla sie selbst installieren kann, fehlt noch die Erlaubnis, Apps zu installieren.</string>
+  <string name="auto_offer">Orilla kann neue Versionen selbst installieren. Android fragt dich einmal, ob es Apps installieren darf.</string>
+  <string name="widget_by_hand">Dein Startbildschirm erlaubt das Hinzufügen von hier aus nicht. Halte eine freie Stelle gedrückt, öffne Widgets und such nach Orilla.</string>
+</resources>

@@ -22,6 +22,8 @@ android {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
+        // The same app with the name and the icon of the original project.
+        create("original") { initWith(getByName("release")) }
     }
 
     buildFeatures { compose = true }
@@ -36,6 +38,7 @@ android {
         kotlin.directories.apply { clear(); add("src") }
         res.directories.apply { clear(); add("res") }
     }
+    sourceSets.getByName("original") { res.directories.apply { clear(); add("original/res") } }
 }
 
 dependencies {
@@ -48,13 +51,19 @@ dependencies {
 /** Catalan, Galician, Basque and Asturian speakers are better served by Spanish than by English. */
 abstract class CopySpanish : DefaultTask() {
     @get:InputFile @get:PathSensitive(PathSensitivity.NONE) abstract val spanish: RegularFileProperty
+    /** Texts that replace the ones with the same name. */
+    @get:Optional @get:InputFile @get:PathSensitive(PathSensitivity.NONE) abstract val changes: RegularFileProperty
     @get:OutputDirectory abstract val output: DirectoryProperty
     @TaskAction fun copy() {
-        for (language in listOf("ca", "gl", "eu", "ast")) spanish.get().asFile.copyTo(output.file("values-$language/strings.xml").get().asFile, overwrite = true)
+        val name = Regex("<string name=\"(\\w+)\"")
+        val changed = changes.orNull?.asFile?.readLines().orEmpty().mapNotNull { line -> name.find(line)?.let { it.groupValues[1] to line } }.toMap()
+        val text = spanish.get().asFile.readLines().joinToString("\n", postfix = "\n") { line -> changed[name.find(line)?.groupValues?.get(1)] ?: line }
+        for (language in listOf("ca", "gl", "eu", "ast")) output.file("values-$language/strings.xml").get().asFile.apply { parentFile.mkdirs() }.writeText(text)
     }
 }
 val copySpanish = tasks.register<CopySpanish>("copySpanish") { spanish = file("res/values-es/strings.xml") }
-androidComponents.onVariants { it.sources.res?.addGeneratedSourceDirectory(copySpanish, CopySpanish::output) }
+val copySpanishOriginal = tasks.register<CopySpanish>("copySpanishOriginal") { spanish = file("res/values-es/strings.xml"); changes = file("original/res/values-es/strings.xml") }
+androidComponents.onVariants { it.sources.res?.addGeneratedSourceDirectory(if (it.buildType == "original") copySpanishOriginal else copySpanish, CopySpanish::output) }
 
 // The scenes do not depend on Android, so these tools draw them on the computer. They compile as tests, to stay out of the app.
 android.sourceSets.getByName("test") { kotlin.directories.apply { clear(); add("previews") } }

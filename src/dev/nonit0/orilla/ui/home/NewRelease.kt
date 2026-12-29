@@ -35,6 +35,11 @@ fun ReleaseBanner(release: Release, actions: HomeActions, modifier: Modifier) = 
     )
 }
 
+/** Small reminder that the original project has changes that are not here yet. */
+@Composable
+fun UpstreamNote(pending: Int, actions: HomeActions, modifier: Modifier) =
+    PixelButton(stringResource(R.string.upstream_pending, "$pending"), modifier, size = 17, minHeight = 48.dp, onClick = actions::onOpenUpstream)
+
 /** It stays open during the download, to show that it is working on it and whether it fails. */
 @Composable
 fun ReleaseDialog(home: Home, release: Release, actions: HomeActions) = Dialog(actions::onPostpone, DialogProperties(usePlatformDefaultWidth = false)) {

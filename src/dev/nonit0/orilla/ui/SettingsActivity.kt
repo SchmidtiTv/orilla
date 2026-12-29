@@ -34,6 +34,7 @@ import dev.nonit0.orilla.ui.settings.SettingsState
 import dev.nonit0.orilla.ui.settings.Versions
 import dev.nonit0.orilla.update.AppUpdater
 import dev.nonit0.orilla.update.UpdateJob
+import dev.nonit0.orilla.update.Upstream
 import dev.nonit0.orilla.weather.Weather
 import dev.nonit0.orilla.widget.TapReceiver
 import dev.nonit0.orilla.widget.Widget
@@ -220,7 +221,7 @@ class SettingsActivity : ComponentActivity(), SettingsActions {
     // ---------- versions ----------
     private fun readVersions(note: String = "") = Versions(
         AppUpdater.installed(this), AppUpdater.available(this), AppUpdater.checksOnOpen(this), AppUpdater.canAutoInstall(), AppUpdater.wantsAuto(this), AppUpdater.isAuto(this),
-        AppUpdater.error.ifEmpty { note },
+        Upstream.isWatched(this), AppUpdater.error.ifEmpty { note },
     )
 
     override fun onToggleCheck() {
@@ -240,6 +241,11 @@ class SettingsActivity : ComponentActivity(), SettingsActions {
             catch (e: ActivityNotFoundException) { note = getString(R.string.auto_look) }
         }
         state.versions = readVersions(note)
+    }
+
+    override fun onToggleUpstream() {
+        Upstream.setWatched(this, !Upstream.isWatched(this))
+        state.versions = readVersions()
     }
 
     override fun onVersion() {

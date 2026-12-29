@@ -23,7 +23,7 @@ Tapping it opens the app, with the day hour by hour and advice on what to wear.
 
 ## Install
 
-Download `orilla.apk` from [Releases](https://github.com/Nonit0/orilla/releases/latest). It needs Android 8 or later.
+Download `orilla.apk` from [Releases](https://github.com/SchmidtiTv/orilla/releases/latest). It needs Android 8 or later.
 
 - The first time, Android asks for permission to install apps from the browser.
 - Play Protect may offer to scan it, because it is not on Google Play. Accept the scan and continue.
@@ -49,13 +49,15 @@ The app and the widget follow the phone's language: English, Spanish or German, 
 
 When you open the app and there is a new version, a window appears with a button to update. You can leave it for later or skip that version. Android asks you to confirm the installation and, the first time, to let Orilla install apps. On Android 12 or later it can also install new versions by itself: turn it on in “Places and settings” with “Install them automatically”, and allow Orilla to install apps once. Play Protect may ask to scan a version the first time it sees it; if you decline, the app does not insist and leaves the button there. To find out whether there is a new version it asks GitHub, at most once an hour and only when you open it, or once a day if it installs them by itself; it does not send any of your data. With “Check on open: off” it only asks when you tap “Check for a new version”. If you have 1.5, you need to install 1.5.1 by hand.
 
+This is a port of [Nonit0/orilla](https://github.com/Nonit0/orilla) to Kotlin. When the original has commits that are not here yet, a small button below the landscape says how many, and tapping it shows them on GitHub. It asks at most once an hour, when you open the app; “Upstream alert: off” in “Places and settings” turns it off.
+
 ## Privacy
 
 Orilla has no server of its own, no accounts, no ads and no statistics. The places and the settings are only stored on the phone. This is what goes out to the internet, always over HTTPS:
 
 - To [Open-Meteo](https://open-meteo.com/en/terms): the coordinates of each place, rounded to two decimals (about 1 km), for the forecast and the air. The first time it also uses them for the height of the land around it and the rain of the last year, and sends the name of the place to find out how many people live there. When you load the rain map, it sends a grid of 49 points (7×7, about 200 × 200 km around the place, also rounded to two decimals) for the forecast of the next 12 hours and, the first time for each place, for the height of the land; from then on, it does so again when you open that place and its map is more than 20 minutes old. When you search for a city, it sends what you type. The name you give to a place never leaves the phone.
 - To Android's map service (on most phones, Google's): your approximate location, only if you tap “Use my location” or if that place moves with you, to find out what the place is called.
-- To GitHub: the question of whether there is a new version, and its download.
+- To GitHub: the question of whether there is a new version, and its download; and the question of whether the original project has changes to port, unless you turn that alert off.
 
 As with any connection, those services see the IP address of the phone.
 
@@ -67,6 +69,7 @@ As with any connection, those services see the IP address of the phone.
 - The texts are in `res/values/strings.xml` (English), `res/values-es/strings.xml` (Spanish) and `res/values-de/strings.xml` (German); the build copies the Spanish ones for Catalan, Galician, Basque and Asturian. Library versions are in `gradle/libs.versions.toml`.
 - `scene` and `landscape` do not depend on Android. `./gradlew landscapes` draws all the landscapes in `build/landscapes.png`; `skies` draws every sky, `rainMap` a made-up rain map and `sprites` the small drawings, all without an emulator. `./gradlew assets` redraws the icon and the previews in the widget picker.
 - To publish: raise `versionCode` and `versionName`, and create a `vX.Y` release with the file `orilla.apk`. The app reads the number from the tag.
+- After porting changes from the original project, set `PORTED` in `update/Upstream.kt` to its last ported commit, or the app will keep saying that they are missing.
 - `clave.jks` and `clave.pass` do not go in the repo. Without them the installed app cannot be updated, so keep them safe.
 
 ## License

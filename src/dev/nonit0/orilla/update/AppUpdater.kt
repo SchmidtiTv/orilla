@@ -69,8 +69,8 @@ class AppUpdater : BroadcastReceiver() {
     private class OtherSignature : IOException("different signature")
 
     companion object {
-        private const val REPO = "https://github.com/Nonit0/orilla/releases"
-        private val TAG = Regex("https://github\\.com/Nonit0/orilla/releases/tag/v(\\d{1,6}(?:\\.\\d{1,6}){0,4})")
+        private const val REPO = "https://github.com/SchmidtiTv/orilla/releases"
+        private val TAG = Regex(Regex.escape(REPO) + "/tag/v(\\d{1,6}(?:\\.\\d{1,6}){0,4})")
         private const val MAX_BYTES = 30 shl 20
         private const val MAX_REDIRECTS = 5
 
@@ -135,8 +135,10 @@ class AppUpdater : BroadcastReceiver() {
                 h.connectTimeout = 6000
                 h.readTimeout = 6000
                 try {
-                    val found = TAG.matchEntire(h.getHeaderField("Location") ?: "") ?: return false
-                    prefs(c).edit().putString("ultima", found.groupValues[1]).putLong("mirado", System.currentTimeMillis()).commit()
+                    val to = h.getHeaderField("Location") ?: return false
+                    // While nothing has been published, it leads to the empty list
+                    val latest = if (to == REPO) null else (TAG.matchEntire(to) ?: return false).groupValues[1]
+                    prefs(c).edit().putString("ultima", latest).putLong("mirado", System.currentTimeMillis()).commit()
                     return true
                 } finally {
                     h.disconnect()

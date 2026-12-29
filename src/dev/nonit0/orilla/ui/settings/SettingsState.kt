@@ -38,6 +38,8 @@ data class Versions(
     /** They want automatic installs, and whether Android allows them already. */
     val wantsAuto: Boolean,
     val isAuto: Boolean,
+    /** Tells when the original project has changes to port. */
+    val watchesUpstream: Boolean,
     val note: String,
     val busy: Boolean = false,
 )
@@ -71,6 +73,7 @@ interface SettingsActions {
     fun onPick24Hour(on: Boolean)
     fun onToggleCheck()
     fun onToggleAuto()
+    fun onToggleUpstream()
     /** Installs the new version or, if there is none, checks for one. */
     fun onVersion()
 }

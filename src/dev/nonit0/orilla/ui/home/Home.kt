@@ -44,6 +44,8 @@ interface HomeActions : LandscapeView.Listener {
     /** Sends what is showing, as text, to another app. */
     fun onShare()
     fun onOpenCredits()
+    /** Shows what is left to port from the original project. */
+    fun onOpenUpstream()
     fun onInstall()
     /** "Not now", tapping outside the dialog or going back. */
     fun onPostpone()

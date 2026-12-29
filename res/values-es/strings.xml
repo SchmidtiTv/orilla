@@ -237,6 +237,12 @@
   <string name="check_failed">No he podido mirarlo. Prueba en un rato.</string>
   <string name="check_latest">Es la última.</string>
 
+  <!-- Changes of the original project -->
+  <string name="upstream_pending">Cambios del original por portar: %1$s</string>
+  <string name="upstream_about">El proyecto original es Nonit0/orilla. Un aviso en la pantalla principal puede decirte cuándo tiene cambios que aún no están en esta app.</string>
+  <string name="upstream_on">Aviso del original: sí</string>
+  <string name="upstream_off">Aviso del original: no</string>
+
   <!-- Places -->
   <string name="widget_which_place">¿Qué sitio pongo en este widget?</string>
   <string name="add_another">Añadir otro</string>

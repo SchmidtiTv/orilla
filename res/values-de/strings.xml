@@ -241,6 +241,12 @@
   <string name="check_failed">Die Suche hat nicht geklappt. Versuch es später noch einmal.</string>
   <string name="check_latest">Du hast die neueste.</string>
 
+  <!-- Changes of the original project -->
+  <string name="upstream_pending">Änderungen vom Original zu übernehmen: %1$s</string>
+  <string name="upstream_about">Das Original ist Nonit0/orilla. Ein Hinweis auf dem Hauptbildschirm kann dir sagen, wenn es dort Änderungen gibt, die in dieser App noch fehlen.</string>
+  <string name="upstream_on">Hinweis zum Original: ja</string>
+  <string name="upstream_off">Hinweis zum Original: nein</string>
+
   <!-- Places -->
   <string name="widget_which_place">Welcher Ort kommt in dieses Widget?</string>
   <string name="add_another">Weiteren hinzufügen</string>

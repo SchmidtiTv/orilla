@@ -29,6 +29,7 @@ import dev.nonit0.orilla.ui.home.RainMapState
 import dev.nonit0.orilla.ui.home.Release
 import dev.nonit0.orilla.ui.home.shareText
 import dev.nonit0.orilla.update.AppUpdater
+import dev.nonit0.orilla.update.Upstream
 import dev.nonit0.orilla.weather.RainGrid
 import dev.nonit0.orilla.weather.Weather
 import dev.nonit0.orilla.widget.Widget
@@ -68,6 +69,8 @@ class MainActivity : ComponentActivity(), HomeActions {
 
     private var home by mutableStateOf<Home?>(null)
     private var release by mutableStateOf<Release?>(null)
+    /** Commits of the original project that are left to port. */
+    private var pending by mutableIntStateOf(0)
     private var askToUpdate by mutableStateOf(false)
     private val scroll = ScrollState(0)
     private val settings = registerForActivityResult(StartActivityForResult()) { if (it.resultCode == RESULT_OK) startOver() }
@@ -82,7 +85,7 @@ class MainActivity : ComponentActivity(), HomeActions {
         place = Places.viewed(this)
         forecast = Weather.forecast(this, place)
         refresh()
-        setContent { home?.let { HomeScreen(it, RainMapState(rain, fetchingRain == place, rainFailed), fetching == place, release, askToUpdate, scroll, this) } }
+        setContent { home?.let { HomeScreen(it, RainMapState(rain, fetchingRain == place, rainFailed), fetching == place, release, pending, askToUpdate, scroll, this) } }
     }
 
     private fun readIntent(i: Intent) {
@@ -124,6 +127,11 @@ class MainActivity : ComponentActivity(), HomeActions {
         if (AppUpdater.shouldCheck(this)) lifecycleScope.launch {
             withContext(Dispatchers.IO) { AppUpdater.check(applicationContext) }
             refreshRelease()
+        }
+        pending = Upstream.pending(this)
+        if (Upstream.shouldCheck(this)) lifecycleScope.launch {
+            withContext(Dispatchers.IO) { Upstream.check(applicationContext) }
+            pending = Upstream.pending(applicationContext)
         }
     }
 
@@ -311,8 +319,11 @@ class MainActivity : ComponentActivity(), HomeActions {
         settings.launch(Intent(this, SettingsActivity::class.java).putExtra("search", search))
     }
 
-    override fun onOpenCredits() {
-        try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://open-meteo.com/"))) } catch (e: ActivityNotFoundException) { /* no browser */ }
+    override fun onOpenCredits() = openPage("https://open-meteo.com/")
+    override fun onOpenUpstream() = openPage(Upstream.CHANGES)
+
+    private fun openPage(url: String) {
+        try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (e: ActivityNotFoundException) { /* no browser */ }
     }
 
     override fun onInstall() {

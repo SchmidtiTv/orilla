@@ -257,6 +257,12 @@
   <string name="check_failed">Could not check. Try again in a while.</string>
   <string name="check_latest">You have the latest one.</string>
 
+  <!-- Changes of the original project -->
+  <string name="upstream_pending">Upstream changes to port: %1$s</string>
+  <string name="upstream_about">Upstream is the original project, Nonit0/orilla. An alert on the main screen can tell you when it has changes that are not in this app yet.</string>
+  <string name="upstream_on">Upstream alert: on</string>
+  <string name="upstream_off">Upstream alert: off</string>
+
   <!-- Places -->
   <string name="widget_which_place">Which place goes in this widget?</string>
   <string name="add_another">Add another</string>

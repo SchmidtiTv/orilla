@@ -51,7 +51,7 @@ import kotlinx.coroutines.launch
 
 /** The landscape on top, explored with a finger, and below it the data for the selected hour. In landscape orientation, side by side. */
 @Composable
-fun HomeScreen(home: Home, map: RainMapState, updating: Boolean, release: Release?, askToUpdate: Boolean, scroll: ScrollState, actions: HomeActions) {
+fun HomeScreen(home: Home, map: RainMapState, updating: Boolean, release: Release?, pending: Int, askToUpdate: Boolean, scroll: ScrollState, actions: HomeActions) {
     val metrics = LocalResources.current.displayMetrics
     val wide = metrics.widthPixels > metrics.heightPixels || metrics.widthPixels / metrics.density >= 700
     val column = if (wide) metrics.widthPixels * 9 / 20 else metrics.widthPixels
@@ -65,7 +65,7 @@ fun HomeScreen(home: Home, map: RainMapState, updating: Boolean, release: Releas
             if (wide) Row {
                 Scenery(home, top, actions, Modifier.weight(9f).fillMaxHeight())
                 Sections(
-                    home, map, updating, release, scroll, actions,
+                    home, map, updating, release, pending, scroll, actions,
                     Modifier.weight(11f).fillMaxHeight().verticalScroll(scroll)
                         .padding(top = 8.dp + bars.calculateTopPadding(), end = bars.calculateEndPadding(LocalLayoutDirection.current), bottom = bottom),
                 )
@@ -74,7 +74,7 @@ fun HomeScreen(home: Home, map: RainMapState, updating: Boolean, release: Releas
                 val sceneryHeight = round(metrics.heightPixels * .6f)
                 Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
                     Scenery(home, top, actions, Modifier.fillMaxWidth().height(with(density) { sceneryHeight.toDp() }))
-                    Sections(home, map, updating, release, scroll, actions, Modifier.fillMaxWidth().padding(top = 8.dp, bottom = bottom))
+                    Sections(home, map, updating, release, pending, scroll, actions, Modifier.fillMaxWidth().padding(top = 8.dp, bottom = bottom))
                 }
                 // Keeps the texts from going under the status bar
                 val veiled by remember(sceneryHeight, top) { derivedStateOf { scroll.value > sceneryHeight - top } }
@@ -86,10 +86,11 @@ fun HomeScreen(home: Home, map: RainMapState, updating: Boolean, release: Releas
 }
 
 @Composable
-private fun Sections(home: Home, map: RainMapState, updating: Boolean, release: Release?, scroll: ScrollState, actions: HomeActions, modifier: Modifier) = Column(modifier) {
+private fun Sections(home: Home, map: RainMapState, updating: Boolean, release: Release?, pending: Int, scroll: ScrollState, actions: HomeActions, modifier: Modifier) = Column(modifier) {
     val scope = rememberCoroutineScope()
     val side = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
     if (release != null) ReleaseBanner(release, actions, side.padding(top = 8.dp))
+    if (pending > 0 && !home.onPlus) UpstreamNote(pending, actions, side.padding(top = 8.dp))
     if (home.onPlus) AddPlace(actions, side.padding(top = 8.dp))
     val o = home.forecast
     if (home.hasData && o != null) {

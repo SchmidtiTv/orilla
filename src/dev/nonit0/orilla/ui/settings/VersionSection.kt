@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.dp
 import dev.nonit0.orilla.R
 import dev.nonit0.orilla.ui.parts.LiveText
 import dev.nonit0.orilla.ui.parts.PixelButton
+import dev.nonit0.orilla.ui.parts.PixelText
 import dev.nonit0.orilla.ui.parts.Title
 import dev.nonit0.orilla.ui.parts.Tone
 
@@ -49,5 +50,10 @@ fun VersionSection(v: Versions, actions: SettingsActions) {
             else -> stringResource(R.string.check_version)
         },
         Modifier.fillMaxWidth().padding(top = 8.dp), enabled = !v.busy, onClick = actions::onVersion,
+    )
+    PixelText(stringResource(R.string.upstream_about), 18, Tone.SOFT, Modifier.padding(top = 20.dp))
+    PixelButton(
+        stringResource(if (v.watchesUpstream) R.string.upstream_on else R.string.upstream_off),
+        Modifier.fillMaxWidth().padding(top = 14.dp), onClick = actions::onToggleUpstream,
     )
 }

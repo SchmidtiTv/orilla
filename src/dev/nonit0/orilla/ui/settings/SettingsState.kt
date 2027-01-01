@@ -67,6 +67,8 @@ interface SettingsActions {
     fun onLocate()
     fun onChoose(found: FoundPlace)
     fun onPickLandscape(landscape: Int)
+    /** The project that the scenes of the cities come from. */
+    fun onOpenSkymere()
     fun onPinWidget(place: Int)
     fun onPickFahrenheit(on: Boolean)
     fun onPickMiles(on: Boolean)

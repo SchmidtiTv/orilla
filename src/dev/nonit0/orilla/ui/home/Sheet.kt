@@ -27,7 +27,7 @@ internal class Sheet(width: Int, height: Int, val snapshot: Weather.Snapshot, to
         private set
 
     /** Two sheets with the same look can replace each other without it being noticed. */
-    val look = with(scene.state) { listOf(Scene.palette(this), sky, dayPart, landscape, skeleton) } + Landscape.sunnySides(scene)
+    val look = with(scene.state) { listOf(Scene.palette(this), sky, dayPart, scene.landscape, city, scene.frozen, skeleton) } + Landscape.sunnySides(scene)
 
     /** Not on the main thread. */
     fun paintFirst() {

@@ -301,6 +301,8 @@
   <!-- Settings: landscape, widget and units -->
   <string name="landscape_of">The landscape for %1$s</string>
   <string name="landscape_auto">On automatic it depends on the place: %1$s.</string>
+  <string name="landscape_own">On automatic it shows this city, which has a scene of its own.</string>
+  <string name="city_scenes_credit">City scenes adapted from Skymere, by biplov13b (Apache 2.0)</string>
   <string name="landscape_others">To change another one, open it in the app first.</string>
   <string name="auto" translatable="false">Auto</string>
   <string name="automatic">Automatic</string>

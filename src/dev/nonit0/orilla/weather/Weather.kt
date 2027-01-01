@@ -7,6 +7,7 @@ import android.location.Location
 import android.net.Uri
 import android.text.format.DateFormat
 import dev.nonit0.orilla.R
+import dev.nonit0.orilla.cityart.City
 import dev.nonit0.orilla.landscape.Landscape
 import dev.nonit0.orilla.scene.Scene
 import java.io.ByteArrayOutputStream
@@ -166,7 +167,11 @@ object Weather {
     // ---------- the landscape of the place ----------
     /** The one picked by hand or, if none, the one that suits the place. */
     fun landscape(c: Context, s: Int): Int = manualLandscape(c, s).let { if (it >= 0) it else automaticLandscape(c, s) }
-    fun automaticLandscape(c: Context, s: Int): Int = prefs(c, s).getInt("paraje", Landscape.LAKE)
+    /** [Landscape.LANDMARK] in a city with a scene of its own. */
+    fun automaticLandscape(c: Context, s: Int): Int = if (city(c, s) != null) Landscape.LANDMARK else usualLandscape(c, s)
+    /** Without taking the scenes of the cities into account. */
+    private fun usualLandscape(c: Context, s: Int): Int = prefs(c, s).getInt("paraje", Landscape.LAKE)
+    private fun city(c: Context, s: Int): City? = City.at(latitude(c, s), longitude(c, s))
     /** Picked in the settings, or -1 when automatic. */
     fun manualLandscape(c: Context, s: Int): Int = prefs(c, s).getInt("paisaje", -1)
     fun setLandscape(c: Context, s: Int, p: Int) { prefs(c, s).edit().putInt("paisaje", p).commit() }
@@ -459,6 +464,8 @@ object Weather {
         f.placeName = placeName(c, placeId)
         val e = f.state
         e.landscape = landscape(c, placeId)
+        e.city = city(c, placeId)
+        e.fallback = usualLandscape(c, placeId)
         e.tropical = abs(o?.lat ?: latitude(c, placeId)) < 30
         if (o == null || !o.isValid(day)) {
             // No data: landscape based on the phone's clock, and a notice
@@ -495,6 +502,7 @@ object Weather {
         if (!wind.isNaN()) e.wind = wind.toFloat()
         e.degrees = degrees(degrees).toInt()
         e.sky = Scene.skyOf(code)
+        e.freezing = Scene.freezes(e.sky, degrees)
         e.phase = Astronomy.phase(instant)
         val rise = o.sunrise(day)
         val set = o.sunset(day)

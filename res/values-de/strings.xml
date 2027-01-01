@@ -283,6 +283,8 @@
   <!-- Settings: landscape, widget and units -->
   <string name="landscape_of">Die Landschaft für %1$s</string>
   <string name="landscape_auto">Automatisch richtet sie sich nach dem Ort: %1$s.</string>
+  <string name="landscape_own">Automatisch wird diese Stadt gezeigt, die eine eigene Szene hat.</string>
+  <string name="city_scenes_credit">Stadtszenen nach Skymere von biplov13b (Apache 2.0)</string>
   <string name="landscape_others">Um eine andere zu ändern, öffne den Ort zuerst in der App.</string>
   <string name="automatic">Automatisch</string>
 

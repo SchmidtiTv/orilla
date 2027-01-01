@@ -1,5 +1,6 @@
 package dev.nonit0.orilla.scene
 
+import dev.nonit0.orilla.cityart.City
 import dev.nonit0.orilla.landscape.Landscape
 import java.lang.Math.round
 import kotlin.math.PI
@@ -41,6 +42,12 @@ class Scene constructor(
         var skeleton = false
         /** Which landscape to paint: one of those in [Landscape]. */
         var landscape = 0
+        /** The city of [Landscape.LANDMARK], or null if the place has no scene of its own. */
+        var city: City? = null
+        /** Which one to paint where there is no room for the scene of a city. */
+        var fallback = 0
+        /** It is cold enough for still water to freeze: see [freezes]. */
+        var freezing = false
         /** Coast with palm trees. */
         var tropical = false
         /** Selected hour, 0-23. */
@@ -63,6 +70,10 @@ class Scene constructor(
     val margin = max(8, round(w * .07f))
     val ground = if (hasBars) h - 50 else if (narrow) h - (if (top == 0 && !short) 50 else 34) else h - 7
     val horizon = round(ground * (if (hasBars) .67f else .74f))
+    /** The landscape that is really painted: in a very small widget a city could not be recognized. */
+    val landscape = if (state.landscape == Landscape.LANDMARK && horizon < MIN_CITY_HORIZON) state.fallback else state.landscape
+    /** The water is ice. The sea does not freeze. */
+    val frozen = state.freezing && !state.skeleton && (landscape == Landscape.LAKE || landscape == Landscape.LANDMARK && state.city?.freshWater == true)
     val night = state.dayPart == NIGHT
     val overcast = state.sky >= OVERCAST
     /** Whether the sun or the moon can be seen. */
@@ -124,6 +135,23 @@ class Scene constructor(
         for (j in y until y + height) for (i in x until x + width) put(i, j, v)
     }
 
+    /** What is painted so far, to be able to go back to it in places. */
+    internal inner class Backdrop {
+        private val tones = this@Scene.tones.copyOf()
+        private val materials = this@Scene.materials.copyOf()
+        private val ahead = this@Scene.ahead?.copyOf()
+
+        fun restore(x: Int, y: Int) {
+            if (!inside(x, y)) return
+            val p = y * w + x
+            this@Scene.tones[p] = tones[p]
+            this@Scene.materials[p] = materials[p]
+            ahead?.let { this@Scene.ahead?.set(p, it[p]) }
+        }
+    }
+
+    internal fun backdrop() = Backdrop()
+
     /** Removes whatever fixed tone was underneath. */
     fun clearFixed(x: Int, y: Int) { if (inside(x, y)) fixed[y * w + x] = 0 }
 
@@ -145,7 +173,7 @@ class Scene constructor(
         if (hasDisc) sunOrMoon()
         if (live) ahead = BooleanArray(w * h)
         clouds()
-        if (state.landscape == Landscape.LAKE) lake(n) else Landscape.paint(this, n)
+        if (landscape == Landscape.LAKE) lake(n) else Landscape.paint(this, n)
         material = SKY
         if (state.sky == FOG) mist()
         if (!live) {
@@ -473,7 +501,7 @@ class Scene constructor(
             rect(v, y - 6, 3, 3, window)
         }
         rect(x + 5, y - 11, 1, 2, window)
-        if (state.landscape != Landscape.LAKE) return
+        if (landscape != Landscape.LAKE) return
         // jetty
         rect(x - 10, y + 1, 50, 1, .1f)
         for (i in 0 until 5) rect(x - 8 + i * 9, y + 1, 1, 3, .1f)
@@ -488,7 +516,33 @@ class Scene constructor(
         }
     }
 
+    /** Still ice, with a dull reflection, patches of snow and some cracks. */
+    private fun ice() {
+        val deep = ground + 6
+        for (y in horizon + 1 until min(h, deep)) {
+            val p = (y - horizon) / (deep - horizon).toFloat()
+            val mirror = horizon - round((y - horizon) * 1.25f)
+            for (x in 0 until w) {
+                val snow = fbm(x / (20 + 34 * p), y / (3 + 7 * p) + 300)
+                val crack = abs(noise(x / (16 + 20 * p) + y / 7f, y / (5 + 8 * p) + 500) - .5f)
+                if (snow > .57f) { material = ROCK; put(x, y, (if (snow > .585f) 4.9f else 4.3f) * brightness) }
+                else if (crack < .02f) { material = WATER; put(x, y, (if (night) 2.1f else 1.7f) * brightness) }
+                else {
+                    var v = 0f
+                    for (k in -2..2) v += read(x + k, mirror + k * 2) / 5      // blurred, since it does not shine like water
+                    val from = max(0, mirror) * w + x
+                    material = if (materials[from].toInt() != SKY && hash(x / 2, y) > .35f + p) materials[from].toInt() else BUILDING
+                    put(x, y, mix(v, 3.75f * brightness, .5f + .4f * p))
+                }
+            }
+        }
+        // Snow blown against the shore
+        material = ROCK
+        for (x in 0 until w) if (hash(x / 3, 611) > .3f) put(x, horizon + 1, 4.8f * brightness)
+    }
+
     fun water(n: Int) {
+        if (frozen) { ice(); return }
         val deep = ground + 6
         for (y in horizon + 1 until min(h, deep)) {
             val p = (y - horizon) / (deep - horizon).toFloat()
@@ -529,8 +583,9 @@ class Scene constructor(
     }
 
     private fun boat() {
-        val x = round(w * .41f)
-        val y = horizon + round((ground - horizon) * .27f)
+        // When the lake freezes it is pulled up on the far shore
+        val x = round(w * (if (frozen) .47f else .41f))
+        val y = if (frozen) horizon - 2 else horizon + round((ground - horizon) * .27f)
         val v = if (night) 3.2f else 4.8f
         rect(x, y, 15, 1, v); put(x - 1, y - 1, v); put(x + 15, y - 1, v)
         rect(x + 1, y + 1, 13, 1, .5f); rect(x + 3, y + 2, 9, 1, .5f)
@@ -578,7 +633,7 @@ class Scene constructor(
             for (j in 0 until min(long, ground - 4 - y)) put(x - round(j * slant), y + j, if (i % 3 == 0) 5f else 4f)
         }
         val tall = ground - horizon
-        if (state.landscape == Landscape.MEADOW || state.landscape == Landscape.DESERT) return
+        if (landscape == Landscape.MEADOW || landscape == Landscape.DESERT) return
         for (i in 0 until 16) {       // ripples on the water or the asphalt
             val age = (phase * FRAMES + i) % FRAMES
             val p = .15f + .75f * hash(i, 111)
@@ -731,6 +786,7 @@ class Scene constructor(
         const val SUNSET = 4
 
         const val FRAMES = 4
+        private const val MIN_CITY_HORIZON = 36
 
         /** That of the rain in a gale. */
         const val MAX_SLANT = .75f
@@ -747,6 +803,11 @@ class Scene constructor(
         const val GROUND = 5
         const val SAND = 6
         const val BUILDING = 7
+        // Nothing uses number 8
+        const val RED_STONE = 9
+        const val PINK_STONE = 10
+        const val GOLD_STONE = 11
+        const val GREEN_STONE = 12
 
         // Fixed tones added to the palette's 6: used by the drawings, the texts and the bars
         const val SUN = 6
@@ -776,6 +837,10 @@ class Scene constructor(
             intArrayOf(0x2e1626, 0x6b3230, 0xa85f3a, 0xd99a55, 0xf0cd8c, 0xfff0cc),
             intArrayOf(0x141a33, 0x2c3a5e, 0x4d6288, 0x8093ad, 0xb9c4cc, 0xf6f2e2),
             intArrayOf(0x1f1a14, 0x4a3f22, 0x7d6c30, 0xb59a48, 0xd9c878, 0xf7f0c0),
+            intArrayOf(0x3a1420, 0x7c2430, 0xb83a38, 0xdb5a48, 0xf0937a, 0xffe0cc),
+            intArrayOf(0x3a1a30, 0x7c3a55, 0xb86078, 0xdc8a98, 0xf2b8bc, 0xffe8e4),
+            intArrayOf(0x2e1f1a, 0x64452a, 0x9c7038, 0xcc9c50, 0xeaca84, 0xfff2cc),
+            intArrayOf(0x10282a, 0x1f5048, 0x34806a, 0x5cac8c, 0x9cd2b0, 0xe8f6dc),
         )
         private val ACCENTS = intArrayOf(0xffcf5c, 0x74c7ee, 0xf5a742, 0xd9702a, 0x86c46c, 0xe0574a, 0x9c2f3a)
         private val WHITES = intArrayOf(0xe4e8f2, 0xa9b4cf, 0x78839f)
@@ -861,6 +926,9 @@ class Scene constructor(
             c == 2 -> CLOUDS
             else -> CLEAR
         }
+
+        /** Whether still water freezes: when it snows at 0 °C or less, rounded as it is on the screen. */
+        fun freezes(sky: Int, celsius: Double): Boolean = sky == SNOW && !celsius.isNaN() && Math.round(celsius) <= 0
 
         fun palette(e: State): Int {
             if (e.dayPart == NIGHT) return if (e.sky >= OVERCAST && e.sky != SNOW) 6 else 0

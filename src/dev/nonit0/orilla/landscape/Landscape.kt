@@ -1,5 +1,6 @@
 package dev.nonit0.orilla.landscape
 
+import dev.nonit0.orilla.cityart.paintLandmark
 import dev.nonit0.orilla.scene.Scene
 import kotlin.math.ceil
 import kotlin.math.min
@@ -14,7 +15,10 @@ object Landscape {
     const val CITY = 2
     const val MEADOW = 3
     const val DESERT = 4
+    /** How many can be picked for any place. */
     const val COUNT = 5
+    /** The scene of its own that some cities have. It is never saved: it comes from the coordinates. */
+    const val LANDMARK = 5
 
     /**
      * The one that suits a place. [elevations]: that of the place and those of three circles of 8 points at 3, 7 and 12 km
@@ -33,7 +37,8 @@ object Landscape {
         }
     }
 
-    fun paint(s: Scene, n: Int) = when (s.state.landscape) {
+    fun paint(s: Scene, n: Int) = when (s.landscape) {
+        LANDMARK -> s.paintLandmark(checkNotNull(s.state.city), n)
         COAST -> s.paintCoast(n)
         CITY -> s.paintCity(n)
         MEADOW -> s.paintMeadow(n)
@@ -41,17 +46,17 @@ object Landscape {
     }
 
     /** Which sides of the mountains and rocks get the sun, so the app can blend them when it goes past. */
-    fun sunnySides(s: Scene): Boolean = when (s.state.landscape) {
+    fun sunnySides(s: Scene): Boolean = when (s.landscape) {
         LAKE -> s.sunX < .34f * s.w
         DESERT -> s.sunX < (ROCK_LEFT + ROCK_RIGHT) / 2 * s.w
         else -> false
     }
 
     /** Whether that landscape has cars, people or animals moving on it. */
-    fun hasMovers(s: Scene): Boolean = !s.state.skeleton && s.state.landscape in CITY..DESERT
+    fun hasMovers(s: Scene): Boolean = !s.state.skeleton && s.landscape in CITY..DESERT
 
     /** The app draws them separately, at whatever second it is; in the widget they are part of its 4 frames. */
-    fun movers(s: Scene, seconds: Double): List<Mover> = when (if (s.state.skeleton) LAKE else s.state.landscape) {
+    fun movers(s: Scene, seconds: Double): List<Mover> = when (if (s.state.skeleton) LAKE else s.landscape) {
         CITY -> traffic(s, seconds, true)
         MEADOW -> goats(s, seconds, true)
         DESERT -> camels(s, seconds, true)

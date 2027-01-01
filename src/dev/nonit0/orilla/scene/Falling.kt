@@ -26,7 +26,7 @@ object Falling {
             val x = round(Scene.hash(i, 103) * width) - round(y * slant)
             for (j in 0 until min(long, s.ground - 4 - y)) to.add(x - round(j * slant), y + j, i % 3 == 0)
         }
-        if (s.state.landscape == Landscape.MEADOW || s.state.landscape == Landscape.DESERT) return
+        if (s.landscape == Landscape.MEADOW || s.landscape == Landscape.DESERT) return
         for (i in 0 until round(16 * amount)) ripple(s, i, seconds / 1.4 + Scene.hash(i, 113), to)
     }
 

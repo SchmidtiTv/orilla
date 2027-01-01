@@ -204,6 +204,10 @@ class SettingsActivity : ComponentActivity(), SettingsActions {
         repaintWidgets()
     }
 
+    override fun onOpenSkymere() {
+        try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/biplov13b/Skymere"))) } catch (e: ActivityNotFoundException) { /* no browser */ }
+    }
+
     override fun onPinWidget(place: Int) {
         val m = AppWidgetManager.getInstance(this)
         // Android adds the widget number to this intent, so it has to be mutable

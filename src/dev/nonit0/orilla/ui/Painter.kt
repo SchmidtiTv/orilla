@@ -75,9 +75,16 @@ object Painter {
             val cv = Canvas(b)
             cv.drawBitmap(small, null, whole, cells)
             drawTexts(c, cv, scene, f, s, h)
-            val tone = if (f.state.landscape == Landscape.CITY && !scene.night) 0 else 4     // dark on the light sidewalk
-            if (scene.hasBars && f.state.temps != null)
-                paste(cv, if (playing) Drawings.pause(tone) else Drawings.play(tone), scene.pal, scene.w - scene.margin - 7, scene.ground - 8, s)
+            val tone = if (scene.landscape == Landscape.CITY && !scene.night) 0 else 4     // dark on the light sidewalk
+            if (scene.hasBars && f.state.temps != null) {
+                val x = scene.w - scene.margin - 7
+                // The railings and the ice of the cities would hide it
+                if (scene.landscape == Landscape.LANDMARK) {
+                    cells.color = Scene.OPAQUE or scene.pal[0]
+                    cv.drawRect(((x - 3) * s).toFloat(), ((scene.ground - 11) * s).toFloat(), ((x + 9) * s).toFloat(), ((scene.ground + 2) * s).toFloat(), cells)
+                }
+                paste(cv, if (playing) Drawings.pause(tone) else Drawings.play(tone), scene.pal, x, scene.ground - 8, s)
+            }
             if (rounded) roundCorners(cv, w, h, 24 * dp)
             b
         }

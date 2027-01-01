@@ -27,6 +27,11 @@ Tapping it opens the app, with the day hour by hour and advice on what to wear.
 
 Compared with version 2.3 of the original:
 
+**In the scenes**
+
+- **31 cities have a scene of their own**, with their landmarks: Agra, Ahmedabad, Amritsar, Bangalore, Barcelona, Cairo, Chennai, Delhi, Dubai, Hong Kong, Hyderabad, Istanbul, Jaipur, Kandy, Kawaguchiko (Mount Fuji), Kochi, Kolkata, London, Lucknow, Mumbai, New York, Paris, Pune, Rio de Janeiro, Rome, San Francisco, Singapore, Sydney, Tokyo, Udaipur and Varanasi. They come from [Skymere](https://github.com/biplov13b/Skymere) and are painted in the light and weather of this app. You can still pick another landscape by hand.
+- **The water freezes** when it snows at 0 °C or less, on the lake and in the cities by a river or a lake. The sea does not.
+
 **In the app**
 
 - **The day plays smoothly.** It advances in steps of 5 minutes instead of 20, and the landscape, the light and the colors blend from one step into the next.
@@ -69,7 +74,7 @@ In the widget, the landscape opens the app, each bar shows its hour and the tria
 
 Temperatures are in °C or °F and wind is in km/h or mph depending on the phone's country; you can change this in “Places and settings”. There you can also choose a 24-hour or 12-hour clock; until you do, it is the one your phone uses.
 
-Cars and people pass through the city, a goat grazes in the meadow and camels cross the desert. Each place gets its landscape based on whether there is sea or mountains nearby, how many people live there and how much it rains; you can pick another one by hand in “Places and settings”.
+Cars and people pass through the city, a goat grazes in the meadow and camels cross the desert. Each place gets its landscape based on whether there is sea or mountains nearby, how many people live there and how much it rains; you can pick another one by hand in “Places and settings”. A place in or near one of the 31 cities gets the scene of that city, except in very small widgets, where it could not be recognized.
 
 The place you add with “Use my location” goes with you: when you open the app after moving more than 6 km (about 4 miles), it switches to the new place and its landscape.
 
@@ -101,9 +106,9 @@ As with any connection, those services see the IP address of the phone.
 
 - `./gradlew installDebug` installs the development version on the connected phone, with its own ID, next to the regular one.
 - `./build.sh` creates and signs `build/orilla.apk` and, with the original name and icon, `build/original/orilla.apk` (it uses the SDK from `ANDROID_HOME`, `local.properties` or `~/Android/Sdk`).
-- The code is in `src/dev/nonit0/orilla`, organized by package: `scene` (the lake, what all landscapes share and the small drawings), `landscape` (the other four landscapes, one per file), `weather` (downloads and reads the data), `places` (the saved places), `widget`, `update` (the half-hourly job and new versions) and `ui` (the screens, in Compose: `home`, the main one; `settings`; and `parts`, the shared buttons and frames).
+- The code is in `src/dev/nonit0/orilla`, organized by package: `scene` (the lake, what all landscapes share and the small drawings), `landscape` (the other four landscapes, one per file), `cityart` (the scenes of the cities), `weather` (downloads and reads the data), `places` (the saved places), `widget`, `update` (the half-hourly job and new versions) and `ui` (the screens, in Compose: `home`, the main one; `settings`; and `parts`, the shared buttons and frames).
 - The texts are in `res/values/strings.xml` (English), `res/values-es/strings.xml` (Spanish) and `res/values-de/strings.xml` (German); the build copies the Spanish ones for Catalan, Galician, Basque and Asturian. Library versions are in `gradle/libs.versions.toml`.
-- `scene` and `landscape` do not depend on Android. `./gradlew landscapes` draws all the landscapes in `build/landscapes.png`; `skies` draws every sky, `rainMap` a made-up rain map and `sprites` the small drawings, all without an emulator. `./gradlew assets` redraws the icon and the previews in the widget picker.
+- `scene`, `landscape` and `cityart` do not depend on Android. `./gradlew landscapes` draws all the landscapes in `build/landscapes.png`; `skies` draws every sky, `cities` checks and draws the cities with a scene of their own, `rainMap` a made-up rain map and `sprites` the small drawings, all without an emulator. `./gradlew assets` redraws the icon and the previews in the widget picker.
 - To publish: raise `versionCode` and `versionName`, and create a `vX.Y` release with the file `orilla.apk`. The app reads the number from the tag. The edition with the original name and icon (what changes in it is in `original/res`) goes in another release, `vX.Y-original`, with `build/original/orilla.apk` and without marking it as the latest; publish both, because each edition updates from its own.
 - After porting changes from the original project, set `PORTED` in `update/Upstream.kt` to its last ported commit, or the app will keep saying that they are missing.
 - `clave.jks` and `clave.pass` do not go in the repo. Without them the installed app cannot be updated, so keep them safe.
@@ -111,5 +116,7 @@ As with any connection, those services see the IP address of the phone.
 ## License
 
 [MIT](LICENSE): you can use, change and share the code, also in another project, as long as you keep the notice with the name of Nonit0. The font is Soft Type and goes separately, under the OFL license (`LICENCIA-FUENTE.txt`).
+
+The scenes of the cities, in `src/dev/nonit0/orilla/cityart`, are not under MIT: they are adapted from [Skymere](https://github.com/biplov13b/Skymere), by biplov13b, and stay under the Apache License 2.0 (`res/raw/skymere_license.txt`).
 
 The alerts, renaming the places, sharing the weather and several checks when updating come from the ideas of [Javi-Quevedo](https://github.com/Javi-Quevedo) in [PR #1](https://github.com/Nonit0/orilla/pull/1) of the original project. The rain and cloud cards, the rain map and the speed improvements of 2.3 are also theirs ([#5](https://github.com/Nonit0/orilla/pull/5), [#6](https://github.com/Nonit0/orilla/pull/6) and [#7](https://github.com/Nonit0/orilla/pull/7)).

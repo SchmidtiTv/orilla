@@ -11,10 +11,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
@@ -24,6 +26,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import dev.nonit0.orilla.R
@@ -42,6 +45,7 @@ import kotlinx.coroutines.withContext
 private fun thumbnail(c: Context, place: Int, landscape: Int, width: Int, height: Int): ImageBitmap {
     val f = Weather.snapshot(c, place, System.currentTimeMillis())
     f.state.landscape = landscape
+    f.state.fallback = landscape     // however small it is
     f.state.hasData = false
     val cell = max(1, width / 125)
     val e = Scene(width / cell, height / cell, f.state)
@@ -54,7 +58,8 @@ fun LandscapePicker(saved: Saved, width: Int, actions: SettingsActions) {
     val names = stringArrayResource(R.array.landscapes)
     Title(stringResource(R.string.landscape_of, saved.viewed.name), Modifier.padding(top = 32.dp))
     PixelText(
-        stringResource(R.string.landscape_auto, stringArrayResource(R.array.landscapes_inline)[saved.automatic]) +
+        (if (saved.automatic == Landscape.LANDMARK) stringResource(R.string.landscape_own)
+        else stringResource(R.string.landscape_auto, stringArrayResource(R.array.landscapes_inline)[saved.automatic])) +
             if (saved.places.size > 1) " " + stringResource(R.string.landscape_others) else "",
         18, Tone.SOFT, Modifier.padding(top = 10.dp),
     )
@@ -69,6 +74,9 @@ fun LandscapePicker(saved: Saved, width: Int, actions: SettingsActions) {
                 ) { actions.onPickLandscape(i) }
             }
         }
+    }
+    Box(Modifier.padding(top = 8.dp).heightIn(min = 48.dp).clickable(null, null, role = Role.Button, onClick = actions::onOpenSkymere), Alignment.CenterStart) {
+        PixelText(stringResource(R.string.city_scenes_credit), 17, Tone.SOFT)
     }
 }
 

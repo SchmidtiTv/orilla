@@ -1,6 +1,6 @@
 # Weather
 
-> **This is a fork of [Nonit0/orilla](https://github.com/Nonit0/orilla)**, rewritten in Kotlin and Jetpack Compose. The idea, the pixel art and most of what the app does come from there; [what this fork adds](#what-this-fork-adds) is listed below. It is also available [with the original name and icon](https://github.com/SchmidtiTv/orilla/releases/tag/v2.3-original).
+> **This is a fork of [Nonit0/orilla](https://github.com/Nonit0/orilla)**, rewritten in Kotlin and Jetpack Compose. The idea, the pixel art and most of what the app does come from there; [what this fork adds](#what-this-fork-adds) is listed below. It is also available [with the original name and icon](https://github.com/SchmidtiTv/orilla/releases/tag/v2.4-original).
 
 ![Twelve views of the widget: dawn, day, sunset, night, rain, fog, snow and storm](vista.png)
 
@@ -63,7 +63,7 @@ The features of the original up to 2.3 are ported by hand, among them the 24-hou
 
 ## Install
 
-Download `orilla.apk` from [Releases](https://github.com/SchmidtiTv/orilla/releases/latest). It needs Android 8 or later. If you prefer the name and the icon of the original, take it from [Orilla 2.3](https://github.com/SchmidtiTv/orilla/releases/tag/v2.3-original) instead; Android treats both as the same app, so one replaces the other.
+Download `orilla.apk` from [Releases](https://github.com/SchmidtiTv/orilla/releases/latest). It needs Android 8 or later. If you prefer the name and the icon of the original, take it from [Orilla 2.4](https://github.com/SchmidtiTv/orilla/releases/tag/v2.4-original) instead; Android treats both as the same app, so one replaces the other.
 
 - The first time, Android asks for permission to install apps from the browser.
 - If you have the app from Nonit0, uninstall it first: it is signed with another key.
